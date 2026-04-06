@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PUNK IS DEAD — Band Manager Screen</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Share+Tech+Mono&family=Oswald:wght@400;700&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --pink:#e8006a;--pink-dark:#9a0048;--pink-light:#ff4da6;
+  --yellow:#ffe600;--yellow-dim:#c8b400;
+  --black:#0a0a0a;--off-black:#141414;--dark:#1c1c1c;--mid:#333;--grey:#555;--light:#888;
+  --white:#f0f0e8;--off-white:#ddd;
+  --border:rgba(255,230,0,0.12);--border-s:rgba(255,230,0,0.3);
+  --card:rgba(255,255,255,0.03);
+  --green:#00c864;
+}
+
+html{background:var(--black);color:var(--white);font-family:'Share Tech Mono',monospace;font-size:12px;line-height:1.5}
+body{max-width:1280px;margin:0 auto;padding:8px}
+
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.04) 3px,rgba(0,0,0,0.04) 4px);pointer-events:none;z-index:9999}
+
+@keyframes glitch{0%,94%,100%{transform:none;text-shadow:none}95%{transform:translateX(-3px);text-shadow:3px 0 var(--pink)}97%{transform:translateX(3px);text-shadow:-3px 0 var(--yellow)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes fade-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.hdr{text-align:center;padding:10px 0 12px;border-bottom:2px solid var(--pink);margin-bottom:9px}
+.hdr h1{font-family:'Special Elite',serif;font-size:28px;color:var(--yellow);letter-spacing:4px;animation:glitch 9s ease-in-out infinite;display:block}
+.hdr .sub{font-size:10px;color:var(--pink);letter-spacing:2px;margin-top:3px}
+.hdr .tags{display:flex;gap:5px;justify-content:center;margin-top:6px;flex-wrap:wrap}
+.tag{font-size:9.5px;padding:2px 7px;border:1px solid;letter-spacing:.8px}
+.tp{border-color:var(--pink);color:var(--pink)}
+.ty{border-color:var(--yellow);color:var(--yellow)}
+.tg{border-color:var(--grey);color:var(--light)}
+.tblood{border-color:#8b0000;color:#cc4444}
+.cursor{display:inline-block;width:7px;height:15px;background:var(--yellow);animation:blink 1s step-end infinite;vertical-align:middle;margin-left:2px}
+
+.tabs{display:flex;gap:3px;margin-bottom:7px;flex-wrap:wrap}
+.tb{font-family:'Special Elite',serif;font-size:10px;letter-spacing:1px;padding:4px 9px;background:transparent;border:1px solid var(--grey);color:var(--light);cursor:pointer;transition:all .15s;text-transform:uppercase}
+.tb:hover{border-color:var(--yellow);color:var(--yellow)}
+.tb.on{background:var(--pink);border-color:var(--pink);color:var(--white)}
+.tb.sangrata-tab{border-color:#8b0000;color:#cc4444}
+.tb.sangrata-tab:hover{border-color:#cc4444;color:#ff8888}
+.tb.sangrata-tab.on{background:#8b0000;border-color:#8b0000;color:var(--white)}
+
+.pnl{display:none}
+.pnl.on{display:block;animation:fade-in .2s ease both}
+
+.g{display:grid;gap:7px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+.g4{grid-template-columns:1fr 1fr 1fr 1fr}
+
+.c{background:var(--card);border:1px solid var(--border);padding:7px 9px}
+.c.blood{border-color:rgba(139,0,0,.4);background:rgba(139,0,0,.04)}
+.ch{font-family:'Special Elite',serif;font-size:10.5px;color:var(--pink);letter-spacing:1.2px;text-transform:uppercase;border-bottom:1px solid var(--border);padding-bottom:4px;margin-bottom:5px}
+.ch.y{color:var(--yellow)}
+.ch.w{color:var(--white)}
+.ch.blood{color:#cc4444;border-bottom-color:rgba(139,0,0,.3)}
+.ch.ska{color:#ff88cc}
+
+.r{display:flex;justify-content:space-between;align-items:baseline;padding:2px 0;border-bottom:1px dashed rgba(255,255,255,0.05);gap:5px;font-size:11.5px}
+.r:last-child{border-bottom:none}
+.rl{color:var(--yellow);flex-shrink:0;font-size:10.5px;letter-spacing:.3px}
+.rv{color:#aaa;text-align:right;font-size:11px}
+.r.rb .rl{color:#cc4444}
+
+.warn{background:rgba(232,0,106,.07);border:1px solid var(--pink);border-left:3px solid var(--pink);padding:4px 7px;font-size:11px;color:#ffaacc;margin-top:4px;line-height:1.45}
+.warn strong{color:var(--pink-light)}
+.info{background:rgba(255,230,0,.05);border:1px solid rgba(255,230,0,.2);border-left:3px solid var(--yellow);padding:4px 7px;font-size:11px;color:#cccc80;margin-top:4px;line-height:1.45}
+.info strong{color:var(--yellow)}
+.blood-box{background:rgba(139,0,0,.1);border:1px solid rgba(139,0,0,.4);border-left:3px solid #8b0000;padding:5px 8px;font-size:11px;color:#ffaaaa;margin-top:4px;line-height:1.5}
+.blood-box strong{color:#ff6666}
+.prophecy{background:rgba(139,0,0,.08);border:1px solid rgba(139,0,0,.3);padding:8px 10px;margin:6px 0;font-family:'Special Elite',serif;font-size:12px;color:#ffcccc;text-align:center;letter-spacing:.5px;line-height:1.6;font-style:italic}
+
+.sl{list-style:none}
+.sl li{display:flex;gap:6px;padding:2px 0;border-bottom:1px dashed rgba(255,255,255,0.05);font-size:11.5px;align-items:flex-start;line-height:1.4}
+.sl li:last-child{border-bottom:none}
+.sn{font-family:'Special Elite',serif;font-size:9px;color:var(--black);background:var(--yellow);min-width:15px;height:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+
+.dr{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin-top:3px}
+.drn{color:var(--yellow);font-size:12px;font-weight:700}
+.drt{color:#aaa;font-size:11px}
+
+.ab-g{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:3px}
+.ab{padding:4px 5px;border:1px solid var(--border);text-align:center}
+.abn{color:var(--yellow);font-family:'Special Elite',serif;font-size:9px;letter-spacing:.4px;display:block;margin-bottom:1px}
+.abd{color:#aaa;font-size:10px;line-height:1.25}
+
+.gig-bar{display:flex;gap:0;margin-top:4px}
+.gs{flex:1;padding:4px 3px;text-align:center;font-size:10.5px;border:1px solid transparent}
+.g1{background:rgba(232,0,106,.18);border-color:var(--pink);color:#ffaacc}
+.g2b{background:rgba(200,100,0,.18);border-color:#c86000;color:#ffcc88}
+.g3b{background:rgba(255,230,0,.12);border-color:var(--yellow);color:var(--yellow)}
+.g4b{background:rgba(0,200,100,.12);border-color:#00c864;color:#88ffcc}
+
+.rg{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.rc{padding:5px 6px;border:1px solid var(--border)}
+.rc.brass{border-color:rgba(255,100,200,.3);background:rgba(255,100,200,.04)}
+.rcn{font-family:'Special Elite',serif;font-size:10px;color:var(--pink);display:block;margin-bottom:2px;letter-spacing:.5px}
+.rc.brass .rcn{color:#ff88cc}
+.rca{color:var(--yellow);font-size:10px;display:block;margin-bottom:2px}
+.rcd{color:#aaa;font-size:10px;line-height:1.3}
+
+.qf-g{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:3px}
+.qf{padding:5px 6px;border:1px solid var(--border)}
+.qf.brass{border-color:rgba(255,100,200,.25);background:rgba(255,100,200,.03)}
+.qfn{color:var(--yellow);font-family:'Special Elite',serif;font-size:10px;display:block;margin-bottom:1px}
+.qfd{color:#aaa;font-size:10.5px;line-height:1.3}
+
+.bcg{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:3px}
+.bc{padding:4px 6px;border:1px solid var(--border);font-size:11px}
+.bcnum{color:var(--pink);font-family:'Special Elite',serif;font-size:10px;display:block;margin-bottom:1px}
+.bct{color:var(--yellow);display:block;font-size:10.5px;margin-bottom:1px}
+.bcd{color:#aaa;font-size:10.5px;line-height:1.3}
+.bc-end{border-color:var(--pink);background:rgba(232,0,106,.08);grid-column:1/-1}
+
+.beast-g{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.beast{padding:5px 6px;border:1px solid var(--border)}
+.bname{font-family:'Special Elite',serif;font-size:10.5px;color:var(--pink);display:block;margin-bottom:2px}
+.bstats{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:2px}
+.bs{font-size:10px;color:var(--yellow);background:rgba(255,230,0,.07);padding:1px 4px;border:1px solid rgba(255,230,0,.18)}
+.bsp{color:#aaa;font-size:10px;line-height:1.3;margin-top:1px}
+
+.fac-g{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.fac{padding:6px 8px;border:1px solid var(--border)}
+.fac.lcv{border-color:rgba(139,0,0,.5);background:rgba(139,0,0,.06)}
+.fac.undead{border-color:rgba(100,0,200,.4);background:rgba(80,0,160,.05)}
+.fac-name{font-family:'Oswald',sans-serif;font-size:12px;font-weight:700;color:var(--yellow);display:block;margin-bottom:2px;letter-spacing:.8px;text-transform:uppercase}
+.fac.lcv .fac-name{color:#ff6666}
+.fac.undead .fac-name{color:#cc88ff}
+.fac-tag{color:var(--pink);font-size:10px;display:block;margin-bottom:3px;letter-spacing:.5px}
+.fac.lcv .fac-tag{color:#cc4444}
+.fac.undead .fac-tag{color:#9966cc}
+.fac-d{color:#aaa;font-size:10.5px;line-height:1.35}
+
+.timeline{margin-top:4px}
+.tl-entry{display:flex;gap:8px;padding:3.5px 0;border-bottom:1px dashed rgba(139,0,0,.2);align-items:baseline}
+.tl-entry:last-child{border-bottom:none}
+.tl-year{color:#cc4444;font-size:10px;flex-shrink:0;width:95px;font-family:'Special Elite',serif}
+.tl-d{color:#999;font-size:10.5px;line-height:1.3}
+
+.chamber-g{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:3px}
+.chamber{padding:5px 7px;border:1px solid rgba(139,0,0,.3);background:rgba(0,0,0,.2)}
+.chamber-name{font-family:'Special Elite',serif;font-size:10px;color:#cc4444;display:block;margin-bottom:2px;letter-spacing:.5px}
+.chamber-d{color:#888;font-size:10.5px;line-height:1.3}
+
+.lt{width:100%;border-collapse:collapse;font-size:11px;margin-top:3px}
+.lt th{color:#cc4444;text-align:left;padding:2px 5px;border-bottom:1px solid rgba(139,0,0,.3);font-family:'Special Elite',serif;font-size:10px}
+.lt td{padding:2px 5px;border-bottom:1px dashed rgba(139,0,0,.15);color:#999;vertical-align:top}
+.lt td:first-child{color:#cc4444;width:35px}
+.lt tr:last-child td{border-bottom:none}
+
+.vt{width:100%;border-collapse:collapse;font-size:11px;margin-top:3px}
+.vt th{color:var(--pink);text-align:left;padding:2px 5px;border-bottom:1px solid var(--border-s);font-family:'Special Elite',serif;font-size:10px;letter-spacing:.4px}
+.vt td{padding:2px 5px;border-bottom:1px dashed rgba(255,255,255,0.05);color:#aaa;vertical-align:top}
+.vt td:first-child{color:var(--yellow);white-space:nowrap}
+.vt tr:last-child td{border-bottom:none}
+.vt td:last-child{font-size:10px}
+
+.wt{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:3px}
+.wt th{color:var(--pink);text-align:left;padding:2px 4px;border-bottom:1px solid var(--border-s);font-family:'Special Elite',serif;font-size:10px}
+.wt td{padding:2px 4px;border-bottom:1px dashed rgba(255,255,255,0.05);color:#aaa}
+.wt td:first-child{color:#ccc}
+.wt tr:last-child td{border-bottom:none}
+
+.jt{width:100%;border-collapse:collapse;font-size:11px;margin-top:3px}
+.jt th{color:var(--pink);text-align:left;padding:2px 5px;border-bottom:1px solid var(--border-s);font-family:'Special Elite',serif;font-size:10px}
+.jt td{padding:2.5px 5px;border-bottom:1px dashed rgba(255,255,255,0.05);color:#aaa;vertical-align:top;line-height:1.3}
+.jt td:first-child{color:var(--yellow);white-space:nowrap;width:40px}
+.jt tr:last-child td{border-bottom:none}
+
+.band-g{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.band-c{padding:6px 8px;border:1px solid var(--border)}
+.band-name{font-family:'Oswald',sans-serif;font-size:13px;font-weight:700;color:var(--yellow);display:block;margin-bottom:2px;letter-spacing:1px}
+.band-venue{color:var(--pink);font-size:10.5px;display:block;margin-bottom:3px}
+.band-d{color:#aaa;font-size:11px;line-height:1.4}
+
+.radio-box{background:rgba(255,230,0,.04);border:1px solid rgba(255,230,0,.2);padding:6px 8px;margin-top:4px;font-size:11px;color:#cccc80;line-height:1.5}
+.radio-box strong{color:var(--yellow)}
+
+.div{border:none;border-top:1px dashed rgba(255,255,255,0.07);margin:4px 0}
+.sp{height:3px}
+.note{font-size:11px;color:var(--light);font-style:italic;margin-top:3px;line-height:1.35}
+
+@media(max-width:900px){.g3,.g4{grid-template-columns:1fr 1fr}.rg{grid-template-columns:1fr 1fr}.beast-g{grid-template-columns:1fr 1fr}.fac-g{grid-template-columns:1fr}}
+@media(max-width:600px){.g2,.g3,.g4{grid-template-columns:1fr}.rg,.beast-g,.bcg,.band-g,.fac-g,.qf-g,.chamber-g{grid-template-columns:1fr}.ab-g{grid-template-columns:1fr 1fr}}
+
+/* CAMPAIGN TAB */
+.act{padding:6px 8px;border:1px solid var(--border)}
+.act.blood-act{border-color:rgba(139,0,0,.5);background:rgba(139,0,0,.04)}
+.act-num{font-family:'Special Elite',serif;font-size:9px;color:var(--pink);letter-spacing:1px;display:block;margin-bottom:2px}
+.act.blood-act .act-num{color:#cc4444}
+.act-title{font-family:'Oswald',sans-serif;font-size:12px;font-weight:700;color:var(--yellow);display:block;margin-bottom:2px;letter-spacing:.8px}
+.act.blood-act .act-title{color:#ff8888}
+.act-loc{color:var(--pink);font-size:10px;display:block;margin-bottom:4px;letter-spacing:.4px}
+.act-d{color:#aaa;font-size:10.5px;line-height:1.35}
+.act-hook{background:rgba(255,230,0,.04);border-left:2px solid var(--yellow);padding:3px 5px;margin-top:4px;font-size:10.5px;color:#cccc80}
+.act.blood-act .act-hook{background:rgba(139,0,0,.06);border-left-color:#8b0000;color:#ffaaaa}
+.broadcast-track{display:flex;gap:3px;margin-top:4px;flex-wrap:wrap}
+.bc-pip{width:34px;height:34px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Special Elite',serif;font-size:10px;color:var(--light)}
+.bc-pip.final{background:#8b0000;border-color:#8b0000;color:#ffcccc}
+.cx-ring{width:36px;height:36px;border:2px solid rgba(139,0,0,.4);background:rgba(139,0,0,.08);display:flex;align-items:center;justify-content:center;font-family:'Special Elite',serif;font-size:18px;color:#cc4444;font-weight:700}
+.cx-hint{font-size:9px;color:#666;margin-top:2px;text-align:center;line-height:1.2}
+.ending-g{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:4px}
+.ending{padding:5px 7px;border:1px solid var(--border)}
+.ending.e1{border-color:rgba(139,0,0,.4);background:rgba(139,0,0,.06)}
+.ending.e2{border-color:rgba(100,0,200,.4);background:rgba(80,0,160,.05)}
+.ending.e3{border-color:rgba(0,200,100,.3);background:rgba(0,200,100,.04)}
+.ending.e4{border-color:rgba(100,100,100,.4)}
+.ending-title{font-family:'Special Elite',serif;font-size:10px;display:block;margin-bottom:2px;letter-spacing:.5px}
+.ending.e1 .ending-title{color:#cc4444}
+.ending.e2 .ending-title{color:#cc88ff}
+.ending.e3 .ending-title{color:#88ffcc}
+.ending.e4 .ending-title{color:#888}
+.ending-d{color:#888;font-size:10px;line-height:1.3}
+/* NPC STAT BLOCKS */
+.npc-full{padding:6px 8px;border:1px solid rgba(139,0,0,.35);background:rgba(139,0,0,.05)}
+.npc-full.undead-npc{border-color:rgba(100,0,200,.4);background:rgba(80,0,160,.05)}
+.npc-full.woebot-npc{border-color:rgba(0,150,100,.3);background:rgba(0,100,70,.04)}
+.npc-full-name{font-family:'Oswald',sans-serif;font-size:12px;font-weight:700;color:#ff6666;display:block;margin-bottom:3px;letter-spacing:.8px}
+.npc-full.undead-npc .npc-full-name{color:#cc88ff}
+.npc-full.woebot-npc .npc-full-name{color:#88ffcc}
+.npc-full-stats{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px}
+.npc-full-d{color:#aaa;font-size:10.5px;line-height:1.4}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h1>PUNK IS DEAD<span class="cursor"></span></h1>
+  <div class="sub">BAND MANAGER REFERENCE &bull; COMPATIBLE WITH MÖRK BORG &bull; CRITICAL KIT 2024 &bull; BY TIM ROBERTS</div>
+  <div class="tags">
+    <span class="tag tp">POST-NUCLEAR BRITAIN</span>
+    <span class="tag ty">MUSIC IS HOPE</span>
+    <span class="tag tp">d20 + ABILITY vs DR</span>
+    <span class="tag tg">ONLY ONE ISLAND SURVIVES</span>
+    <span class="tag ty">QUANTUM FUCKERY IS REAL</span>
+    <span class="tag tblood">THE SANGRATA STIRS</span>
+  </div>
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div id="panels"></div>
+
+<script>
+const data = {
+
+core: `<div class="g g3">
+<div class="c">
+  <div class="ch">Core Resolution</div>
+  <div class="info"><strong>d20 + ABILITY SCORE &ge; DR = Success</strong><br>Only players roll. Band Manager never rolls. Always.</div>
+  <div class="sp"></div>
+  <div class="dr">
+    <span class="drn">6</span><span class="drt">Piece of piss</span>
+    <span class="drn">8</span><span class="drt">Walk in the park</span>
+    <span class="drn">12</span><span class="drt">You've got this</span>
+    <span class="drn">14</span><span class="drt">Could go either way</span>
+    <span class="drn">16</span><span class="drt">Surely not?</span>
+    <span class="drn">18</span><span class="drt">No fucking chance</span>
+  </div>
+  <div class="div"></div>
+  <div class="r"><span class="rl">GENERATE ABILITY</span><span class="rv">Roll 3d6 &rarr; see table</span></div>
+  <div class="r"><span class="rl">1&ndash;4</span><span class="rv">-3</span></div>
+  <div class="r"><span class="rl">5&ndash;6</span><span class="rv">-2</span></div>
+  <div class="r"><span class="rl">7&ndash;8</span><span class="rv">-1</span></div>
+  <div class="r"><span class="rl">9&ndash;12</span><span class="rv">0</span></div>
+  <div class="r"><span class="rl">13&ndash;14</span><span class="rv">+1</span></div>
+  <div class="r"><span class="rl">15&ndash;16</span><span class="rv">+2</span></div>
+  <div class="r"><span class="rl">17&ndash;20</span><span class="rv">+3 (max)</span></div>
+  <p class="note">Optional: roll 4d6 drop lowest for extra customisation.</p>
+</div>
+
+<div class="c">
+  <div class="ch">The Six Abilities</div>
+  <div class="ab-g">
+    <div class="ab"><span class="abn">NNGH</span><span class="abd">Punching, lifting, pushing, pulling</span></div>
+    <div class="ab"><span class="abn">DEFT</span><span class="abd">Speed, dodging, sneaking</span></div>
+    <div class="ab"><span class="abn">STAGE PRES.</span><span class="abd">Commanding audiences, persuasion, intimidation</span></div>
+    <div class="ab"><span class="abn">TOUGH</span><span class="abd">Endurance, resilience, carrying capacity</span></div>
+    <div class="ab"><span class="abn">YEET</span><span class="abd">Throwing stuff. That's all.</span></div>
+    <div class="ab"><span class="abn">STREETWISE</span><span class="abd">Working stuff out, not getting mugged off</span></div>
+  </div>
+  <div class="div"></div>
+  <div class="r"><span class="rl">HP</span><span class="rv">TOUGH + d8 (minimum 1)</span></div>
+  <div class="r"><span class="rl">CARRY</span><span class="rv">TOUGH+8 items. Over: TOUGH &amp; DEFT DR+2</span></div>
+  <div class="r"><span class="rl">MAX CARRY</span><span class="rv">Never more than TOUGH+8 &times;2</span></div>
+  <div class="div"></div>
+  <div class="ch y">Healing</div>
+  <div class="r"><span class="rl">SLEEP</span><span class="rv">Restore d6 HP</span></div>
+  <div class="r"><span class="rl">FIRST AID</span><span class="rv">Heal d4 HP</span></div>
+</div>
+
+<div class="c">
+  <div class="ch">Creativity Points</div>
+  <div class="r"><span class="rl">INDIVIDUAL</span><span class="rv">Each member starts with d4. Max 5.</span></div>
+  <div class="r"><span class="rl">BAND POOL</span><span class="rv">Starts d2+3. Max 5. Majority vote to spend.</span></div>
+  <div class="r"><span class="rl">SPEND</span><span class="rv">Add to any ability or combat test</span></div>
+  <div class="r"><span class="rl">OWN POINTS</span><span class="rv">Only spend on your own tests (unless stated)</span></div>
+  <div class="r"><span class="rl">BAND POINTS</span><span class="rv">Ask band &rarr; vote &rarr; majority wins</span></div>
+  <div class="info" style="margin-top:5px"><strong>AWARDED FOR:</strong> Hardcore performances &middot; Great roleplay &middot; Songwriting contributions</div>
+  <div class="div"></div>
+  <div class="ch">Starting Equipment (d20, roll twice)</div>
+  <p class="note" style="margin-top:0">Also: 2d6+10&pound;, a bottle of water, and d4 days' food.</p>
+  <div class="g g2" style="gap:2px;margin-top:3px;font-size:10.5px;color:#aaa">
+    <div>1. Fuck all &nbsp;2. Audio cable (d20+10ft) &nbsp;3. Wind-up torch &nbsp;4. Lock picks &nbsp;5. Steel comb &nbsp;6. Handful of pills &nbsp;7. Pet mouse &nbsp;8. Hammer and nails &nbsp;9. Wind-up radio &nbsp;10. Shield of some kind</div>
+    <div>11. Aftershave/perfume &nbsp;12. Cigarettes &amp; lighter &nbsp;13. Bear trap &nbsp;14. Chalk or pens &nbsp;15. Face mask &nbsp;16. Tent &nbsp;17. Flare gun + d6 flares &nbsp;18. Pet dog (d6+2HP, bite d4) &nbsp;19. Boombox &nbsp;20. Deck of playing cards</div>
+  </div>
+  <div class="div"></div>
+  <div class="ch y">Levelling Up</div>
+  <p class="note" style="margin-top:0">BM decides when. Always together &mdash; even the shit ones.</p>
+  <div class="r"><span class="rl">HP</span><span class="rv">Roll 6d10. If &ge; current max HP &rarr; increase by 6.</span></div>
+  <div class="r"><span class="rl">ABILITIES</span><span class="rv">Roll d6 vs each score. Equal/above = +1 (max +6). Below = -1. Scores -3 to +1 always +1 unless roll was 1.</span></div>
+  <div class="r"><span class="rl">QUANTUM F.</span><span class="rv">BM may grant one more QF (max 3 total per member)</span></div>
+</div>
+</div>`,
+
+ruckus: `<div class="g g3">
+<div class="c">
+  <div class="ch">Kicking Off &mdash; Initiative</div>
+  <div class="r"><span class="rl">EACH ROUND</span><span class="rv">d6: 1&ndash;3 enemies first / 4&ndash;6 band first</span></div>
+  <div class="r"><span class="rl">INDIVIDUAL</span><span class="rv">Agree between players OR DEFT+d6 to settle</span></div>
+  <div class="r"><span class="rl">ROUND</span><span class="rv">Everyone: one attack OR action + movement</span></div>
+  <div class="r"><span class="rl">TIME</span><span class="rv">10 rounds &asymp; 1 minute of ruckus</span></div>
+  <div class="warn" style="margin-top:4px"><strong>ONLY PLAYERS ROLL.</strong> Roll once to attack and once to defend. Enemies never roll.</div>
+  <div class="div"></div>
+  <div class="ch y">Attack</div>
+  <div class="r"><span class="rl">CLOSE UP</span><span class="rv">NNGH DR12</span></div>
+  <div class="r"><span class="rl">RANGED</span><span class="rv">YEET DR12</span></div>
+  <div class="r"><span class="rl">CRIT (nat 20)</span><span class="rv">Any damage DOUBLED</span></div>
+  <div class="r"><span class="rl">UNARMED</span><span class="rv">d2 damage</span></div>
+  <div class="div"></div>
+  <div class="ch y">Defend</div>
+  <div class="r"><span class="rl">DODGE</span><span class="rv">DEFT DR12</span></div>
+  <div class="r"><span class="rl">FAIL DODGE</span><span class="rv">Enemy hits &mdash; take their damage</span></div>
+  <div class="r"><span class="rl">NAT 20 DEFENCE</span><span class="rv">Free reaction attack</span></div>
+  <div class="r"><span class="rl">ENEMIES ATTACK</span><span class="rv">Once per round unless stated</span></div>
+</div>
+
+<div class="c">
+  <div class="ch">Rolling a 1 &mdash; Fuck-Ups</div>
+  <div class="r"><span class="rl">ATTACK 1</span><span class="rv">Weapon breaks</span></div>
+  <div class="r"><span class="rl">DEFENCE 1</span><span class="rv">Double damage + shield breaks</span></div>
+  <div class="div"></div>
+  <div class="ch y">At 0 HP &mdash; Broken! Roll d4</div>
+  <div class="r"><span class="rl">1</span><span class="rv">Unconscious d4 rounds, awaken with d4 HP</span></div>
+  <div class="r"><span class="rl">2</span><span class="rv">Roll d6: 1&ndash;5 broken/severed limb &middot; 6 lost eye, out d4 rounds, d4 HP</span></div>
+  <div class="r"><span class="rl">3</span><span class="rv">Haemorrhage: death in d2 hours unless treated. All tests DR16.</span></div>
+  <div class="r"><span class="rl">4</span><span class="rv">DEAD!</span></div>
+  <div class="warn" style="margin-top:4px"><strong>NEGATIVE HP = YOU ARE FUCKED.</strong> Dead. No roll. No second chance.</div>
+  <div class="div"></div>
+  <div class="ch y">Morale</div>
+  <p class="note" style="margin-top:0">Check morale when: leader killed, half group down, or 1/3 HP left.</p>
+  <div class="r"><span class="rl">ROLL</span><span class="rv">2d6 vs their Morale value</span></div>
+  <div class="r"><span class="rl">BEAT MORALE</span><span class="rv">Roll d6: 1&ndash;3 flees &middot; 4&ndash;6 surrenders</span></div>
+  <div class="r"><span class="rl">NO MORALE</span><span class="rv">Fights to the death</span></div>
+</div>
+
+<div class="c">
+  <div class="ch">Weapons (d10)</div>
+  <table class="wt">
+    <tr><th>d10</th><th>Weapon</th><th>Damage</th></tr>
+    <tr><td>1</td><td>Knuckle duster</td><td>d4</td></tr>
+    <tr><td>2</td><td>Steak tenderiser</td><td>d6</td></tr>
+    <tr><td>3</td><td>Catapult</td><td>d6</td></tr>
+    <tr><td>4</td><td>Crutch</td><td>d4</td></tr>
+    <tr><td>5</td><td>Pocket knife</td><td>d6</td></tr>
+    <tr><td>6</td><td>The truncheon thing</td><td>d6</td></tr>
+    <tr><td>7</td><td>Eight-ball in a sock</td><td>d6</td></tr>
+    <tr><td>8</td><td>Shovel</td><td>d6</td></tr>
+    <tr><td>9</td><td>Crossbow + 10 bolts</td><td>d8</td></tr>
+    <tr><td>10</td><td>Chainsaw (&pound;1 petrol/combat)</td><td>d10</td></tr>
+  </table>
+  <div class="div"></div>
+  <div class="ch y">Threads (d4)</div>
+  <div class="r"><span class="rl">1. T-shirt</span><span class="rv">Free &mdash; no armour</span></div>
+  <div class="r"><span class="rl">2. Denim</span><span class="rv">&pound;20 &mdash; -d2 damage</span></div>
+  <div class="r"><span class="rl">3. Leather+studs</span><span class="rv">&pound;100 &mdash; -d4 / DR+2 DEFT</span></div>
+  <div class="r"><span class="rl">4. Kevlar</span><span class="rv">&pound;200 &mdash; -d6 / DR+4 DEFT (defence DR+2)</span></div>
+  <div class="r"><span class="rl">Shield</span><span class="rv">&pound;20 &mdash; -1 dmg OR absorb one attack (breaks)</span></div>
+</div>
+</div>`,
+
+gig: `<div class="g g3">
+<div class="c">
+  <div class="ch">The Gig &mdash; Performance Roll</div>
+  <p class="note" style="margin-top:0;margin-bottom:5px">When ready to take the stage, each band member rolls d20. Take the highest result and add the highest STAGE PRESENCE in the band. Creativity points CANNOT be spent on performance rolls.</p>
+  <div class="ch y">How Was The Gig?</div>
+  <div class="gig-bar">
+    <div class="gs g1">1&ndash;7<br><small>SHIT SHOW</small></div>
+    <div class="gs g2b">8&ndash;11<br><small>PUNCH-UP</small></div>
+    <div class="gs g3b">12&ndash;14<br><small>GOOD GIG</small></div>
+    <div class="gs g4b">15+<br><small>EPIC!</small></div>
+  </div>
+  <div class="r" style="margin-top:5px"><span class="rl">1&ndash;7</span><span class="rv">Bombed. Lose all band creativity points. No pay.</span></div>
+  <div class="r"><span class="rl">8&ndash;11</span><span class="rv">Fight breaks out. No one gets paid.</span></div>
+  <div class="r"><span class="rl">12&ndash;14</span><span class="rv">Good turnout. Each member +1 CP. Band +d4 CP. Full pay.</span></div>
+  <div class="r"><span class="rl">15+</span><span class="rv">EPIC. Each member +2 CP. Band +d2+3 CP. Each paid d20&pound; extra.</span></div>
+  <div class="info" style="margin-top:5px"><strong>OPTIONAL:</strong> 3 epic gigs in a row postpones the next Emergency Broadcast by one cycle.</div>
+</div>
+
+<div class="c">
+  <div class="ch">Songwriting</div>
+  <p class="note" style="margin-top:0;margin-bottom:4px">"There are no mechanics for songwriting in this game. HOWEVER, the band are rewarded with creativity points to encourage them to craft their own songs."</p>
+  <div class="r"><span class="rl">CONTRIBUTE</span><span class="rv">Propose a lyric or piece of music to the band</span></div>
+  <div class="r"><span class="rl">BAND VOTE</span><span class="rv">Majority adds it to the song. Tie: roll &mdash; even = in</span></div>
+  <div class="r"><span class="rl">ACCEPTED</span><span class="rv">Contributing member gains d2 creativity points</span></div>
+  <div class="div"></div>
+  <div class="ch y">Song Structure Guide</div>
+  <div class="r"><span class="rl">INTRO</span><span class="rv">Catchy riff, solid beat, dark bassline. Grab 'em by the nose-ring.</span></div>
+  <div class="r"><span class="rl">VERSE</span><span class="rv">Meat &amp; potatoes. Doesn't even have to rhyme.</span></div>
+  <div class="r"><span class="rl">BRIDGE</span><span class="rv">Unnecessary, but useful. Optional.</span></div>
+  <div class="r"><span class="rl">CHORUS</span><span class="rv">Something that stinks of hope. Something they'll shout on darkest days.</span></div>
+  <div class="warn" style="margin-top:4px"><strong>KEEP IT UNDER 3 MINUTES.</strong> No prog-rock shite.</div>
+</div>
+
+<div class="c">
+  <div class="ch">Emergency Broadcast System</div>
+  <p class="note" style="margin-top:0;margin-bottom:4px">Each morning the Band Manager rolls the chosen Emergency Broadcast die. On a 1, a broadcast is heard. Seven broadcasts = game over. The Band Manager interprets each broadcast freely.</p>
+  <div class="r"><span class="rl">d2</span><span class="rv">One-hit wonders (fastest apocalypse)</span></div>
+  <div class="r"><span class="rl">d6</span><span class="rv">A handful of gigs</span></div>
+  <div class="r"><span class="rl">d10</span><span class="rv">A few months on the road</span></div>
+  <div class="r"><span class="rl">d20</span><span class="rv">Six-month tour</span></div>
+  <div class="r"><span class="rl">d100</span><span class="rv">Old punks never die</span></div>
+  <div class="div"></div>
+  <div class="bcg">
+    <div class="bc"><span class="bcnum">BROADCAST 1</span><span class="bct">BATTLE COME DOWN</span><span class="bcd">The old King has risen. Black Hole Sun Zealots ride out. Consuming mist creeps east. The First Wave swears fealty to the Undead Queen.</span></div>
+    <div class="bc"><span class="bcnum">BROADCAST 2</span><span class="bct">THE WHEAT IS GROWING THIN</span><span class="bcd">Blight takes The Fern Jungle. Obsidian tendrils taint the soil. Crops fail. Starvation spreads across the Five Realms.</span></div>
+    <div class="bc"><span class="bcnum">BROADCAST 3</span><span class="bct">THE ICE AGE IS COMING</span><span class="bcd">Clouds amass. Sun recedes. Chill burrows deep. Lakes freeze. Blizzards torment every inch of the Five Realms.</span></div>
+    <div class="bc"><span class="bcnum">BROADCAST 4</span><span class="bct">ENGINES STOP RUNNING</span><span class="bcd">The sun screams out in pain. All mechanical and electrical ceases to function. Power reduced to fire and muscle only.</span></div>
+    <div class="bc"><span class="bcnum">BROADCAST 5</span><span class="bct">THE ZOMBIES OF DEATH</span><span class="bcd">The First Wave rise en masse from their graves. Propaganda conscripts them. Many go rogue &mdash; mindless violence across all realms.</span></div>
+    <div class="bc"><span class="bcnum">BROADCAST 6</span><span class="bct">MELTDOWN EXPECTED</span><span class="bcd">The Sangrata nears discovery. A black orb appears in the sky radiating heat. Ice and snow melt. Flooding everywhere.</span></div>
+    <div class="bc bc-end"><span class="bcnum">BROADCAST 7 &mdash; THE SWAN SONG</span><span class="bct">THE SUN IS ZOOMING IN</span><span class="bcd">The Black Hole Sun reaches out across the sky. Clouds burn. Earth cracks. The last remnants of life are swallowed. Then it turns on itself. All is lost.</span></div>
+  </div>
+</div>
+</div>`,
+
+roles: `<div class="g" style="grid-template-columns:1fr 1fr;gap:7px">
+
+<div class="c">
+  <div class="ch">&#127908; Vocals</div>
+  <div class="rg" style="grid-template-columns:1fr;margin-bottom:5px">
+    <div class="rc"><span class="rca">CHARISMATIC! STAGE PRESENCE +2 (3d6+2). DR-2 to persuasion, befriending, lying &amp; manipulation.</span><span class="rcd">The most animated member on stage. Not necessarily a great singer &mdash; but a powerful voice. De facto spokesperson offstage. Start d8&times;10&pound;. Add a small megaphone to your equipment. Quantum Fuckery: d6.</span></div>
+  </div>
+  <div class="ch y">Quantum Fuckery (d6)</div>
+  <div class="qf-g">
+    <div class="qf"><span class="qfn">1 &mdash; THE WAR SONG</span><span class="qfd">2/session: release a hardcore scream. Any nearby bandmates get +2 to their next d4 tests.</span></div>
+    <div class="qf"><span class="qfn">2 &mdash; CROWD SURFER</span><span class="qfd">Throw yourself into the fray (2+ enemies in close range). Make one attack on each enemy in your current turn. Can't use if already at close range.</span></div>
+    <div class="qf"><span class="qfn">3 &mdash; QUANTUM CROWN</span><span class="qfd">DR15 STREETWISE test: scatter your atoms and teleport to any location you can see. Each use (success or fail) adds DR+1 to STREETWISE (brain fog). Clears after sleep.</span></div>
+    <div class="qf"><span class="qfn">4 &mdash; TATTOO</span><span class="qfd">1/day: meditate on your ink &mdash; take any test at DR-4.</span></div>
+    <div class="qf"><span class="qfn">5 &mdash; RUST THROAT</span><span class="qfd">1/day: scream a note so loud all enemies within 30ft must test TOUGH DR12. Fail = panic for d2 rounds, no actions including defending.</span></div>
+    <div class="qf"><span class="qfn">6 &mdash; FEEDBACK COLLAR</span><span class="qfd">A spiked neckpiece. 1/day: activate to create a feedback aura that disrupts all electronics within 30ft, shutting off anything mechanical for d4 rounds.</span></div>
+  </div>
+</div>
+
+<div class="c">
+  <div class="ch">&#127928; Guitar</div>
+  <div class="rg" style="grid-template-columns:1fr;margin-bottom:5px">
+    <div class="rc"><span class="rca">AGILE! DEFT +2 (3d6+2). DR-2 to any test using hands in a nimble fashion.</span><span class="rcd">Sometimes leading from the back, always ready to step up. Choose a speciality (d4): <strong>1 Bass</strong> &mdash; share individual CP with the drummer &middot; <strong>2 Lead</strong> &mdash; finicky hand tests are DR8 &middot; <strong>3 Rhythm</strong> &mdash; 2/day strum a DR12 STAGE PRESENCE test to pacify one creature &middot; <strong>4 Guitar &amp; Vocals</strong> &mdash; take another speciality + one QF from here or Vocals. Start d6&times;10&pound;. Add a banjo, uke, or mini guitar. Quantum Fuckery: d4.</span></div>
+  </div>
+  <div class="ch y">Quantum Fuckery (d4)</div>
+  <div class="qf-g">
+    <div class="qf"><span class="qfn">1 &mdash; FRET WANK</span><span class="qfd">1/day: play a powerful riff. DEFT DR12 &mdash; success: all creatures within 30ft take damage equal to your HP. Fail: they take half.</span></div>
+    <div class="qf"><span class="qfn">2 &mdash; SHREDDER</span><span class="qfd">1/day: in place of an attack, play a lightning-fast solo to create a sonic barrier. -d4 to damage inflicted on you for d4 rounds.</span></div>
+    <div class="qf"><span class="qfn">3 &mdash; LUCKY LICK</span><span class="qfd">2/day: play a 3-second ditty. An ally may reroll a single roll, OR force one enemy to reroll a single roll.</span></div>
+    <div class="qf"><span class="qfn">4 &mdash; POWER CHORD</span><span class="qfd">Hit all the strings &mdash; TOUGH DR12. Success: everyone within 30ft is pushed 10ft away from you.</span></div>
+    <div class="qf" style="grid-column:1/-1;opacity:.35;font-style:italic"><span class="qfn">&mdash;</span><span class="qfd">Guitar rolls d4 for QF. Guitar &amp; Vocals speciality may also draw from the Vocals table.</span></div>
+  </div>
+</div>
+
+<div class="c">
+  <div class="ch">&#129345; Drums</div>
+  <div class="rg" style="grid-template-columns:1fr;margin-bottom:5px">
+    <div class="rc"><span class="rca">POWERHOUSE! NNGH &amp; TOUGH +2 (3d6+2). DR-2 to brute force tests using hands or feet.</span><span class="rcd">Reliable, stoic, backbone of the band &mdash; but sometimes a complete psycho consumed by rage. Start d6&times;4&pound;. Crash cymbal: wield as shield (-d4 to damage; DEFT DR+2 on all tests while wielding). Add a tambourine, bodhr&aacute;n or mini drum to your equipment. Quantum Fuckery: d6.</span></div>
+  </div>
+  <div class="ch y">Quantum Fuckery (d6)</div>
+  <div class="qf-g">
+    <div class="qf"><span class="qfn">1 &mdash; FLAM</span><span class="qfd">Make two attacks in place of one.</span></div>
+    <div class="qf"><span class="qfn">2 &mdash; GHOST NOTE</span><span class="qfd">Create a sound that appears to come from another location.</span></div>
+    <div class="qf"><span class="qfn">3 &mdash; PARADIDDLE</span><span class="qfd">Move your arms and legs at a ridiculous speed. Any DEFT test that involves them is DR-4.</span></div>
+    <div class="qf"><span class="qfn">4 &mdash; RHYTHM OF LIFE</span><span class="qfd">1/day: generate a healing beat that creates a pool of d20 HP, distributed among as many creatures as you wish.</span></div>
+    <div class="qf"><span class="qfn">5 &mdash; SYNCHRONICITY</span><span class="qfd">Telepathically send a message to any band member and hear their thoughts in return.</span></div>
+    <div class="qf"><span class="qfn">6 &mdash; 808</span><span class="qfd">When attacking any creature a band member is also currently attacking, double any damage you inflict.</span></div>
+  </div>
+</div>
+
+<div class="c">
+  <div class="ch">&#127929; Keys</div>
+  <div class="rg" style="grid-template-columns:1fr;margin-bottom:5px">
+    <div class="rc"><span class="rca">MINDFUL! STREETWISE +2 (3d6+2). DR-2 to any test related to assessing a situation after the fact.</span><span class="rcd">Flexible and adaptable, musically and socially. The social glue. Natural mediator with an uncanny ability to read the room. Start d4&times;10&pound;. Add an accordion, xylophone, or mini digital keyboard. Quantum Fuckery: d6.</span></div>
+  </div>
+  <div class="ch y">Quantum Fuckery (d6)</div>
+  <div class="qf-g">
+    <div class="qf"><span class="qfn">1 &mdash; MARK'S KEYBOARD REPAIR</span><span class="qfd">1/day: connect to the electromagnetic field to diagnose what's wrong with any electronic device, or interfere with it.</span></div>
+    <div class="qf"><span class="qfn">2 &mdash; SIGHT READING</span><span class="qfd">Concentrate on any creature and make a DR14 STREETWISE test to read its intentions.</span></div>
+    <div class="qf"><span class="qfn">3 &mdash; DISCORDANT DEMO</span><span class="qfd">2/day: play an off-key melody on your portable device. Anyone in earshot gets brain fuzz &mdash; all tests are DR+2 for d4 minutes.</span></div>
+    <div class="qf"><span class="qfn">4 &mdash; DISTORTION AURA</span><span class="qfd">1/day: close your eyes and imagine a previously visited location. For d6 minutes, a perfect doppelg&auml;nger of you appears there with all your abilities, under your control. Your actual body can't move or speak.</span></div>
+    <div class="qf"><span class="qfn">5 &mdash; CALMING CONCERTO</span><span class="qfd">Play your portable keyboard &mdash; DR14 STAGE PRESENCE test to take the heat out of any tense situation.</span></div>
+    <div class="qf"><span class="qfn">6 &mdash; ARPEGGIO</span><span class="qfd">1/day: raise yourself off the ground for d4+2 minutes, rising up to a max of 50ft. When the effect ends, you float safely back down.</span></div>
+  </div>
+</div>
+
+<div class="c">
+  <div class="ch">&#127897; Emcee</div>
+  <div class="rg" style="grid-template-columns:1fr;margin-bottom:5px">
+    <div class="rc"><span class="rca">MASTER OF WORDS! STAGE PRESENCE +2 (3d6+2). DR-2 to any test involving recalling information or research.</span><span class="rcd">Words are your weapon. Never half-steppin'. Start d20&times;3&pound;. Add &pound;100 of jewellery to your equipment (gold chain, dental grill, rings, etc). Quantum Fuckery: Fight the Power d6.</span></div>
+  </div>
+  <div class="ch y">Fight the Power (d6)</div>
+  <div class="qf-g">
+    <div class="qf"><span class="qfn">1 &mdash; BUFFALO STANCE</span><span class="qfd">First time you meet a creature: cross arms, lean back, throw attitude. If the creature has morale, it tests it every round of combat.</span></div>
+    <div class="qf"><span class="qfn">2 &mdash; MIND OVER MATTER</span><span class="qfd">DR14 STREETWISE test to move any medium-sized object up to 25ft in any direction using the power of thought.</span></div>
+    <div class="qf"><span class="qfn">3 &mdash; THE MESSAGE</span><span class="qfd">2/day: use your words to offer advice to a band member. The DR of their next test is reduced by 4.</span></div>
+    <div class="qf"><span class="qfn">4 &mdash; PUSH IT</span><span class="qfd">2/day: shift reality and reroll any failed test (not attacks).</span></div>
+    <div class="qf"><span class="qfn">5 &mdash; PAID IN FULL</span><span class="qfd">DR12 STREETWISE test to hustle the venue owner after a gig. On success, you get paid d20&pound; more than your bandmates.</span></div>
+    <div class="qf"><span class="qfn">6 &mdash; SHUT 'EM DOWN</span><span class="qfd">2/day: spit bars at an enemy. DR14 STAGE PRESENCE test &mdash; success: they run for their lives in fear.</span></div>
+  </div>
+</div>
+
+<div class="c">
+  <div class="ch">&#127898; DJ</div>
+  <div class="rg" style="grid-template-columns:1fr;margin-bottom:5px">
+    <div class="rc"><span class="rca">MULTITASKER! Roll 3d6+2 for any TWO abilities of your choice.</span><span class="rcd">On the wheels of steel &mdash; master of multitasking. Whether mixing, scratching, or searching for loot, your eyes are always on multiple prizes. Start d10&times;3&pound;. Add d10 of your favourite vinyl records and a shoulder case. Quantum Fuckery: Break Beats d6.</span></div>
+  </div>
+  <div class="ch y">Break Beats (d6)</div>
+  <div class="qf-g">
+    <div class="qf"><span class="qfn">1 &mdash; SAMPLER</span><span class="qfd">You have an uncanny ability to perfectly mimic any creature you have previously heard.</span></div>
+    <div class="qf"><span class="qfn">2 &mdash; REVERSE SCRATCH</span><span class="qfd">2/day: flip it around. When a creature inflicts damage on you, immediately react by dealing the same damage back to your attacker.</span></div>
+    <div class="qf"><span class="qfn">3 &mdash; CROSSFADER</span><span class="qfd">2/day: fade out of existence and immediately reappear anywhere within 50ft.</span></div>
+    <div class="qf"><span class="qfn">4 &mdash; BEAT DROP</span><span class="qfd">2/day: fire up all your band members. The next test each one of them makes is DR-4.</span></div>
+    <div class="qf"><span class="qfn">5 &mdash; RECORD SKIP</span><span class="qfd">2/day: force an opponent to miss their turn during combat.</span></div>
+    <div class="qf"><span class="qfn">6 &mdash; TEMPO MATCH</span><span class="qfd">2/day: add one of your ability modifiers to a band member's test for the same ability.</span></div>
+  </div>
+</div>
+
+<div class="c">
+  <div class="ch">&#128131; Breaker</div>
+  <div class="rg" style="grid-template-columns:1fr;margin-bottom:5px">
+    <div class="rc"><span class="rca">ALL ROUNDER! DEFT, TOUGH &amp; NNGH +2 (3d6+2).</span><span class="rcd">A whirlwind of movement and expression. With every spin and freeze you defy gravity and expectations, transforming the ground into your canvas. Adaptive and innovative in every situation. Start d2&times;5&pound;. Add a small roll of linoleum. Quantum Fuckery: Breaker Moves d6.</span></div>
+  </div>
+  <div class="ch y">Breaker Moves (d6)</div>
+  <div class="qf-g">
+    <div class="qf"><span class="qfn">1 &mdash; WINDMILL</span><span class="qfd">As an attack: spin on your back, legs out. Make a close-up attack on any creatures in range, dealing d4 damage to each one you hit.</span></div>
+    <div class="qf"><span class="qfn">2 &mdash; GO DOWNS</span><span class="qfd">Dodge attacks with this move. DR-2 when attempting to dodge an attack (one use per round of combat).</span></div>
+    <div class="qf"><span class="qfn">3 &mdash; SNAKE</span><span class="qfd">Wriggle your way through any tiny space that's half your size.</span></div>
+    <div class="qf"><span class="qfn">4 &mdash; FREEZE</span><span class="qfd">2/day: stand still and hide in plain sight for d6 minutes. As soon as you move, you become visible again.</span></div>
+    <div class="qf"><span class="qfn">5 &mdash; POWER MOVE</span><span class="qfd">2/day: after successfully hitting one enemy, run to any creature engaged with a bandmate and make a second attack on that creature.</span></div>
+    <div class="qf"><span class="qfn">6 &mdash; BACKFLIP</span><span class="qfd">2/day: reroll any failed test.</span></div>
+  </div>
+</div>
+
+<div class="c">
+  <div class="ch ska">&#127930; Brass <span style="font-size:9px;color:#666;font-family:'Share Tech Mono',monospace">(Dead Punks Society Issue 1)</span></div>
+  <div class="rg" style="grid-template-columns:1fr;margin-bottom:5px">
+    <div class="rc brass"><span class="rca">AGILE! STREETWISE &amp; DEFT +2 (3d6+2). LEAD CHOPS: 1/day re-roll a failed TOUGH test.</span><span class="rcd">Eclectic, erratic, versatile, never short of breath &mdash; always up for a punky little ska party. Pick a sax, trumpet, trombone or other wind instrument. Start d2&times;10&pound;. Quantum Fuckery: d6.</span></div>
+  </div>
+  <div class="ch y">Quantum Fuckery (d6)</div>
+  <div class="qf-g">
+    <div class="qf brass"><span class="qfn">1 &mdash; RIOT HORN</span><span class="qfd">2/day: full-power blast from your instrument. All creatures within 30ft (straight line) are pushed back 30ft and fall.</span></div>
+    <div class="qf brass"><span class="qfn">2 &mdash; BRASS RIP</span><span class="qfd">1/day: glissando imbued with healing. Roll d6+4 healing &mdash; distribute freely among bandmates or creatures.</span></div>
+    <div class="qf brass"><span class="qfn">3 &mdash; TOOT YER OWN HORN</span><span class="qfd">1/day: play a smooth note and automatically succeed on a STAGE PRESENCE test against one or more creatures.</span></div>
+    <div class="qf brass"><span class="qfn">4 &mdash; STRONG PIPES</span><span class="qfd">Hold breath for d4+4 minutes. Must wait the same time before trying again. New roll each attempt.</span></div>
+    <div class="qf brass"><span class="qfn">5 &mdash; OVERBLOW</span><span class="qfd">2/day: take a deep breath and push beyond your limits &mdash; re-roll any failed test.</span></div>
+    <div class="qf brass"><span class="qfn">6 &mdash; VALVE JAM</span><span class="qfd">2/day: play a discordant solo &mdash; all creatures within 30ft automatically fail their next test.</span></div>
+  </div>
+</div>
+
+</div>`,
+
+world: `<div class="g g3">
+<div class="c">
+  <div class="ch">The Five Realms</div>
+  <div class="r"><span class="rl">THE MURK</span><span class="rv">SE England / Londinium. LCVs underground in earthscrapers. River Tamessa. The Sangrata MacGuffin.</span></div>
+  <div class="r"><span class="rl">THE WHIMSY</span><span class="rv">SW England / Avalon. Undead Queen, consuming mist. Drunken Mile: d4 hrs DEFT/YEET DR+4. Gurt wyrms (Adain y Ddraig / Wales).</span></div>
+  <div class="r"><span class="rl">THE GRIM</span><span class="rv">Midlands / North. Petrolhedz vs Equestripunks. Water is scarce. Mamucium = neutral peace zone (Free Trade Hall).</span></div>
+  <div class="r"><span class="rl">THE WOE</span><span class="rv">Triangle of Industry. Factories, steelworks, mechanical limbs (&pound;150), respirators (&pound;30). LCV middle management.</span></div>
+  <div class="r"><span class="rl">THE FERN JUNGLE</span><span class="rv">Scotland. Nature reclaimed. Stag Folk. Hidden King (vine exoskeleton, stolen heart). Roll d8 per hour for encounters.</span></div>
+  <div class="r"><span class="rl">IRELAND</span><span class="rv">Status unknown.</span></div>
+  <div class="div"></div>
+  <div class="r"><span class="rl">Blightlands</span><span class="rv">Far north, beyond the Fern Jungle</span></div>
+  <div class="r"><span class="rl">The Waste</span><span class="rv">Hadrian's Wall region, between Fern Jungle &amp; Grim</span></div>
+  <div class="r"><span class="rl">Adain y Ddraig</span><span class="rv">Wales &mdash; disputed territory, gurt wyrm domain</span></div>
+  <div class="r"><span class="rl">Swamplands</span><span class="rv">East Midlands/East Anglia, between Woe &amp; Murk</span></div>
+  <div class="div"></div>
+  <div class="ch y">Weather (d8 per day)</div>
+  <div class="r"><span class="rl">1</span><span class="rv">Pissing it down (red rain)</span></div>
+  <div class="r"><span class="rl">2</span><span class="rv">Annoying drizzle</span></div>
+  <div class="r"><span class="rl">3</span><span class="rv">Strong winds</span></div>
+  <div class="r"><span class="rl">4</span><span class="rv">Clement</span></div>
+  <div class="r"><span class="rl">5</span><span class="rv">Dust storms (low visibility)</span></div>
+  <div class="r"><span class="rl">6</span><span class="rv">Humid and oppressive</span></div>
+  <div class="r"><span class="rl">7</span><span class="rv">Electric storm</span></div>
+  <div class="r"><span class="rl">8</span><span class="rv">Freak blizzard (road blocks)</span></div>
+</div>
+
+<div class="c">
+  <div class="ch">Venues of the UuK</div>
+  <p class="note" style="margin-top:0;margin-bottom:3px">Cross-realm travel costs &pound;20 per border. BM estimates distances within realms.</p>
+  <table class="vt">
+    <tr><th>Venue</th><th>Location</th><th>Cap.</th></tr>
+    <tr><td>ePoxy Club</td><td>Londinium (The Murk, Covent Garden Ruins)</td><td>300</td></tr>
+    <tr><td>Free Trade Hall</td><td>Mamucium (The Grim, neutral territory)</td><td>500</td></tr>
+    <tr><td>The Bullring</td><td>Seat of Beorma (The Woe)</td><td>1,000</td></tr>
+    <tr><td>Pilton Farm</td><td>The Tor (The Whimsy &mdash; Seat of the Queen)</td><td>210,000</td></tr>
+    <tr><td>The Station</td><td>Bridge of Hadrian (The Waste)</td><td>180</td></tr>
+    <tr><td>F Club</td><td>Ledesia (The Grim)</td><td>300</td></tr>
+    <tr><td>Eric's</td><td>Muddy Creek (The Grim)</td><td>250</td></tr>
+    <tr><td>The Volcano</td><td>Aberdon (The Fern Jungle)</td><td>200</td></tr>
+    <tr><td>Tiny Crimson Club</td><td>Castle Rock (The Fern Jungle)</td><td>200</td></tr>
+    <tr><td>King Wah's Shed</td><td>Green Glen (The Fern Jungle)</td><td>300</td></tr>
+    <tr><td>One-Story Club</td><td>Paisley (The Fern Jungle)</td><td>240</td></tr>
+    <tr><td>Grannies</td><td>Taffort (The Whimsy)</td><td>180</td></tr>
+    <tr><td>The Stonehouse</td><td>Brizzle (The Whimsy)</td><td>100</td></tr>
+    <tr><td>Old Town Hall</td><td>Pilton (The Whimsy)</td><td>~400</td></tr>
+  </table>
+  <div class="div"></div>
+  <div class="ch y">Fern Jungle Encounters (d8 per hour)</div>
+  <div class="r"><span class="rl">1</span><span class="rv">A river with clean water</span></div>
+  <div class="r"><span class="rl">2</span><span class="rv">d4 Stag Folk</span></div>
+  <div class="r"><span class="rl">3</span><span class="rv">A small settlement</span></div>
+  <div class="r"><span class="rl">4&ndash;5</span><span class="rv">No encounter</span></div>
+  <div class="r"><span class="rl">6</span><span class="rv">d2 Root Blights</span></div>
+  <div class="r"><span class="rl">7</span><span class="rv">d4 Equestripunk scavengers</span></div>
+  <div class="r"><span class="rl">8</span><span class="rv">A wild Oonicorn</span></div>
+</div>
+
+<div class="c">
+  <div class="ch">On Tour &mdash; Journey (d8)</div>
+  <table class="jt">
+    <tr><th>d8</th><th>What Happens</th></tr>
+    <tr><td>1</td><td>BREAKDOWN. Roll d4 on breakdowns table.</td></tr>
+    <tr><td>2</td><td>POTHOLE. Driver DEFT DR12 or blowout &mdash; lose 1 hour.</td></tr>
+    <tr><td>3</td><td>JACKERS. d4 Petrolhed scavengers block the road. They bumrush the van for loot.</td></tr>
+    <tr><td>4&ndash;5</td><td>EASY RIDER. Uneventful. Each member heals d4 HP.</td></tr>
+    <tr><td>6</td><td>BAD WEATHER. Driver STREETWISE DR14 or journey takes 2&times; as long.</td></tr>
+    <tr><td>7</td><td>RANDOM ENCOUNTER. Pick a creature. It's out to create trouble.</td></tr>
+    <tr><td>8</td><td>ROADKILL. Two corpses, looted vehicle. STREETWISE DR14 to find one missed item.</td></tr>
+  </table>
+  <div class="div"></div>
+  <div class="ch y">Breakdowns (d4)</div>
+  <div class="r"><span class="rl">1 ROADSIDE</span><span class="rv">Blown tyre &mdash; d2 hours late, no cost</span></div>
+  <div class="r"><span class="rl">2 NEED A PART</span><span class="rv">&pound;20 or steal a part &mdash; d4 hours late</span></div>
+  <div class="r"><span class="rl">3 TOW JOB</span><span class="rv">&pound;100, d6 hours to fix</span></div>
+  <div class="r"><span class="rl">4 WRITE-OFF</span><span class="rv">Critical failure &mdash; find new transport ASAP</span></div>
+  <div class="div"></div>
+  <div class="ch y">Vehicles</div>
+  <div class="r"><span class="rl">Horse &amp; Cart</span><span class="rv">&pound;50 &middot; &pound;2/day (feed)</span></div>
+  <div class="r"><span class="rl">Trade Van</span><span class="rv">&pound;100 &middot; &pound;5/day</span></div>
+  <div class="r"><span class="rl">Camper Van</span><span class="rv">&pound;200 &middot; &pound;20/day</span></div>
+  <div class="r"><span class="rl">Tour Bus</span><span class="rv">&pound;1000 &middot; &pound;50/day (ask Keef Pisswitch, Hammersmith)</span></div>
+</div>
+</div>`,
+
+factions: `<div class="g g2">
+<div class="c">
+  <div class="ch">Major Powers of the UuK</div>
+  <p class="note" style="margin-top:0;margin-bottom:6px">The forces vying for what's left. Each is a potential employer, enemy, or complication. Treat all lore marked <em>[in development]</em> as a framework &mdash; expand as the Codex grows.</p>
+  <div class="fac-g">
+
+    <div class="fac lcv">
+      <span class="fac-name">Literal Corporate Vampires (LCVs)</span>
+      <span class="fac-tag">THE MURK &middot; EARTHSCRAPERS BELOW LONDINIUM</span>
+      <span class="fac-d">Eternal, decadent executives who consume blood, dreams, and creativity. Rose from the ruins of Canary Wharf after the Quantum Fuckery. Run on eldritch finance rituals and vampiric necro-economics. They suppress or co-opt all rebellion. Their underground earthscraper labyrinths are self-made hells where survivors are worked until they become food.<br><br>
+      <strong style="color:#ff6666">Baron von Bloodstock</strong> &mdash; CEO of Decay. Formerly Johnny Rotten. Bound to cultural capital via arcane pacts beneath EMI HQ. Seeks the Sangrata to broadcast control tones across all frequencies and reprogram reality itself.</span>
+    </div>
+
+    <div class="fac undead">
+      <span class="fac-name">The Undead Queen of Avalon</span>
+      <span class="fac-tag">THE WHIMSY &middot; THE TOR &middot; PILTON FARM</span>
+      <span class="fac-d">Risen from beneath Glastonbury by lament and desire for revenge. Her King was murdered &mdash; his body parts scattered across the Five Realms. She is reassembling him. Her consuming mist cloaks The Whimsy (Drunken Mile: DEFT/YEET DR+4 for d4 hours on first entry each week).<br><br>
+      Controls the <strong style="color:#cc88ff">Black Hole Sun Zealots</strong> &mdash; psychic scouts across the realms. Commands the <strong style="color:#cc88ff">First Wave</strong> &mdash; concrete-and-leather undead soldiers. Believes the Sangrata will trigger the Black Hole Sun and fold all existence into silence.</span>
+    </div>
+
+    <div class="fac">
+      <span class="fac-name">Petrolhedz</span>
+      <span class="fac-tag">THE GRIM &middot; SOUTH &middot; STEAM-POWERED NOMADS</span>
+      <span class="fac-d">Nomadic clan of the southern Grim. Steam vehicles, mechanical obsession, constant movement. At perpetual war with the Equestripunks over scarce resources. Hold three of the six Free Trade Hall council seats. Will briefly call truce for a good gig.<br><br><strong style="color:var(--yellow)">Trait d6:</strong> 1 Narcissist &middot; 2 Quiet &middot; 3 Liar &middot; 4 Jovial &middot; 5 Paranoid &middot; 6 Sociopath. Can fix any vehicle.</span>
+    </div>
+
+    <div class="fac">
+      <span class="fac-name">Equestripunks</span>
+      <span class="fac-tag">THE GRIM &middot; NORTH &middot; RIDERS, NOT MACHINES</span>
+      <span class="fac-d">Nomadic clan of the northern Grim. Horses over machines &mdash; machines are weakness, horses are freedom. Rival the Petrolhedz for dominance. Also hold three Free Trade Hall council seats.<br><br><strong style="color:var(--yellow)">In combat:</strong> DR14 to hit when mounted. Grim Mount: HP 20, Trample d10. Big Target = DR10 to hit. Respect a good fight; respect music even more.</span>
+    </div>
+
+    <div class="fac">
+      <span class="fac-name">The Hidden King</span>
+      <span class="fac-tag">THE FERN JUNGLE &middot; FORTRESS ON THE GREAT HILL</span>
+      <span class="fac-d">Bedridden in a fortress high in the Fern Jungle. A vine exoskeleton has grown through and around him, sustaining but trapping him. His heart was stolen &mdash; he cannot die, but he cannot truly live. The Stag Folk serve him. Nature radiates from his throne.<br><br><em style="color:#555">What he wants, what he knows, and whether he can be woken &mdash; lore in development.</em></span>
+    </div>
+
+    <div class="fac">
+      <span class="fac-name">Vox Tenebris</span>
+      <span class="fac-tag">ANCIENT &middot; PRE-ROMAN &middot; THE VOICE OF DARKNESS</span>
+      <span class="fac-d">Breakaway Druidic sect who rejected harmony and embraced entropy as sacred. Banished from Gaul, they fled to Brittany and developed sonic necromancy &mdash; screams on bone-flutes, acoustic runes carved into skulls. They believe the universe is a broken chord that must be retuned through agony. They forged the Sangrata.<br><br><em style="color:#555">Their current presence and influence &mdash; lore in development.</em></span>
+    </div>
+  </div>
+</div>
+
+<div class="c">
+  <div class="ch">Factions at the Table</div>
+  <div class="r"><span class="rl">LCVs want to&hellip;</span><span class="rv">Co-opt, drain, or destroy rebellion. Offer deals. Send Batstards. Find the Sangrata.</span></div>
+  <div class="r"><span class="rl">The Queen wants to&hellip;</span><span class="rv">Retrieve the King's pieces. Expand the mist. Acquire the Sangrata. Leave true punks alone &mdash; for now.</span></div>
+  <div class="r"><span class="rl">Petrolhedz want to&hellip;</span><span class="rv">Fuel, resources, dominance. Mostly to be left alone to tinker. Trade fairly (sometimes).</span></div>
+  <div class="r"><span class="rl">Equestripunks want to&hellip;</span><span class="rv">The Grim for themselves. Respect for horse culture. A good fight. Good music.</span></div>
+  <div class="r"><span class="rl">Stag Folk want to&hellip;</span><span class="rv">Protect the Fern Jungle and the King. Leave the flora alone. Don't look at the Oonicorns. Get out.</span></div>
+  <div class="r"><span class="rl">Zealots want to&hellip;</span><span class="rv">Serve the Queen. Spread her oracles. Copy your Quantum Fuckery. They don't negotiate.</span></div>
+  <div class="div"></div>
+  <div class="ch y">Faction Tension Quick-Roll (d6)</div>
+  <div class="r"><span class="rl">1</span><span class="rv">LCVs approach the band with a "business proposition"</span></div>
+  <div class="r"><span class="rl">2</span><span class="rv">First Wave sighted nearby &mdash; Zealots speaking in tongues</span></div>
+  <div class="r"><span class="rl">3</span><span class="rv">Petrolhedz/Equestripunk border dispute erupts mid-journey</span></div>
+  <div class="r"><span class="rl">4</span><span class="rv">A Woebot goes rogue in the vicinity</span></div>
+  <div class="r"><span class="rl">5</span><span class="rv">Stag Folk warn the band to leave the Fern Jungle immediately</span></div>
+  <div class="r"><span class="rl">6</span><span class="rv">Pirate Radio broadcast &mdash; fresh intel on the Sangrata</span></div>
+  <div class="div"></div>
+  <div class="ch y">Minor Factions</div>
+  <div class="r"><span class="rl">Black Hole Sun Zealots</span><span class="rv">Queen's psychic agents. Wander speaking oracles. QUANTUM ENTANGLEMENT: focus on creature, STREETWISE DR14 or Zealot copies one of their QFs.</span></div>
+  <div class="r"><span class="rl">The First Wave</span><span class="rv">Concrete-and-leather undead soldiers. Rise 1 round after death with d4 HP. Only fire kills permanently. Slow: DR6 DEFT to outrun.</span></div>
+  <div class="r"><span class="rl">Order of the Dead Air</span><span class="rv" style="color:#444;font-style:italic">Lore in development.</span></div>
+  <div class="r"><span class="rl">Powermouse Union</span><span class="rv" style="color:#444;font-style:italic">Lore in development.</span></div>
+  <div class="r"><span class="rl">Corpse Choirs</span><span class="rv" style="color:#444;font-style:italic">Lore in development.</span></div>
+  <div class="div"></div>
+  <div class="info"><strong>THE BIG PICTURE:</strong> The LCVs and the Undead Queen are both racing to find the Sangrata. One wants to control reality. The other wants to end it. The band is caught in the middle. Only music &mdash; raw, imperfect, angry &mdash; can resist the end. Keep playing.</div>
+</div>
+</div>`,
+
+bestiary: `<div class="g g2">
+<div class="c">
+  <div class="ch">The Fascist Pricks &mdash; Bestiary</div>
+  <div class="beast-g">
+    <div class="beast"><span class="bname">LCV (Literal Corporate Vampire)</span><div class="bstats"><span class="bs">HP 12</span><span class="bs">Morale 8</span><span class="bs">Bite d4+SP</span></div><span class="bsp">Prevalent in The Murk. DO NOT DIE at 0HP &mdash; return to 1HP after d10 rounds UNLESS beheaded. Special: bite = TOUGH DR12 or become middle-management LCV.</span></div>
+    <div class="beast"><span class="bname">Batstard</span><div class="bstats"><span class="bs">HP 7</span><span class="bs">Armour -d2</span><span class="bs">Bite d4+SP</span><span class="bs">Flies</span></div><span class="bsp">LCV lab creation. Loot: Fuck all. Special: BAD BLOOD &mdash; bitten victim tests TOUGH DR12 or foul mood for d8 hours.</span></div>
+    <div class="beast"><span class="bname">Black Hole Sun Zealot</span><div class="bstats"><span class="bs">HP 10</span><span class="bs">Morale 8</span><span class="bs">Weapon d6</span></div><span class="bsp">Psychically controlled by the Undead Queen. Special: QUANTUM ENTANGLEMENT &mdash; focus on one creature, STREETWISE DR14 or Zealot copies one of their Quantum Fuckeries.</span></div>
+    <div class="beast"><span class="bname">The First Wave</span><div class="bstats"><span class="bs">HP 4</span><span class="bs">Armour -d4</span><span class="bs">Bayonet d4</span><span class="bs">Bite d2+SP</span></div><span class="bsp">Rises 1 round after death with d4 HP. Only fire kills permanently. SLOW: DR6 DEFT to outrun. Slow Rot &mdash; TOUGH DR14 or lose d2 HP/hour.</span></div>
+    <div class="beast"><span class="bname">Flame Hound</span><div class="bstats"><span class="bs">HP 8</span><span class="bs">Morale 7</span><span class="bs">Bite d4</span><span class="bs">Spicy Lick d4+SP (1/day)</span></div><span class="bsp">Prevalent in The Grim. Spicy Lick sets you on fire &mdash; d4 damage at start of your round. Forfeit attack to extinguish.</span></div>
+    <div class="beast"><span class="bname">Gurt Wyrm</span><div class="bstats"><span class="bs">HP 25</span><span class="bs">Morale 10</span><span class="bs">Armour -d4</span><span class="bs">Bite d6</span><span class="bs">Tail Sting d6+SP (2/day)</span></div><span class="bsp">Adain y Ddraig guardians. Sting paralyses &mdash; TOUGH DR12 or d2 hours paralysis. Can be negotiated with (cattle preferred).</span></div>
+    <div class="beast"><span class="bname">Stag Folk</span><div class="bstats"><span class="bs">HP 6</span><span class="bs">Morale 8</span><span class="bs">Hard Target -2</span><span class="bs">Horns d4</span><span class="bs">Glaive d4+2</span></div><span class="bsp">Fern Jungle guardians. Patrol in squads of d4+2. After horn attack: VULNERABLE &mdash; +2 to next attack against them.</span></div>
+    <div class="beast"><span class="bname">Oonicorn</span><div class="bstats"><span class="bs">HP 8</span><span class="bs">Morale 10</span><span class="bs">Skewer d8</span><span class="bs">Bite/Kick d6</span></div><span class="bsp">Fern Jungle only. Untameable. Bone horn from first kill, driven into skull in moonlit ceremony.</span></div>
+    <div class="beast"><span class="bname">Root Blight</span><div class="bstats"><span class="bs">HP 6</span><span class="bs">Claw d8</span><span class="bs">Splinter Shots</span></div><span class="bsp">Hides in tree roots &mdash; STREETWISE DR14 to spot. Splinter Shots: d4 to all in 30ft. Remembers those who harm the flora.</span></div>
+    <div class="beast"><span class="bname">Splitter</span><div class="bstats"><span class="bs">HP 6</span><span class="bs">Lacerating Whip d4</span></div><span class="bsp">Near water. Disguises as flotsam &mdash; STREETWISE DR14 to spot. When hit: d6 &mdash; 5-6 = SPLITS IN TWO with same abilities! Grapple: DEFT DR12. Break free: NNGH DR10.</span></div>
+    <div class="beast"><span class="bname">Petrolhedz</span><div class="bstats"><span class="bs">HP 8</span><span class="bs">Morale 8</span><span class="bs">Armour -d2</span><span class="bs">Tyre Iron d2</span></div><span class="bsp">The Grim (south). Trait d6: 1 Narcissist &middot; 2 Quiet &middot; 3 Liar &middot; 4 Jovial &middot; 5 Paranoid &middot; 6 Sociopath. Can fix any vehicle.</span></div>
+    <div class="beast"><span class="bname">Equestripunk</span><div class="bstats"><span class="bs">HP 6</span><span class="bs">Armour -d2</span><span class="bs">Longsword d8</span></div><span class="bsp">The Grim (north). DR14 to hit when mounted. GRIM MOUNT: HP 20, Trample d10, Big Target = DR10 to hit.</span></div>
+    <div class="beast"><span class="bname">Woebot</span><div class="bstats"><span class="bs">HP 6</span><span class="bs">Punch/Kick d2</span></div><span class="bsp">The Woe. No two alike. Controlled within 300ft of command centre. Beyond range: GOES ROGUE. Emergency Detonation: d10 to everything in 20ft.</span></div>
+    <div class="beast"><span class="bname">Compliance Choir</span><div class="bstats"><span class="bs">HP 6</span><span class="bs">Morale 10</span><span class="bs">Unarmed d2</span></div><span class="bsp">Ex-musicians rewired to sing LCV mantras. Travel in groups of d4+2. CORPORATE HYMN: all PCs within 30ft pass STAGE PRES DR12 or lose next action.</span></div>
+    <div class="beast"><span class="bname">Resonance Wraith</span><div class="bstats"><span class="bs">HP 8</span><span class="bs">Morale --</span><span class="bs">Sonic Shriek d6</span></div><span class="bsp">Chelsea Catacombs. Immune to physical weapons &mdash; use instruments or Quantum Fuckery only. Shriek: TOUGH DR12 or deafened d4 rounds (all DRs +2).</span></div>
+    <div class="beast"><span class="bname">Spectral Knight-Musician</span><div class="bstats"><span class="bs">HP 7</span><span class="bs">Armour -d3</span><span class="bs">Bone-Blade d6</span></div><span class="bsp">Queen's honour guard. Instruments fused to their bones &mdash; they never stop playing. DEATH CHORD: on kill, d4 shockwave to all within 10ft.</span></div>
+  </div>
+  <div class="div"></div>
+  <div class="ch y">Punktober 2025 &mdash; New Creatures</div>
+  <div class="beast-g">
+    <div class="beast"><span class="bname">Froghorn</span><div class="bstats"><span class="bs">HP 6</span><span class="bs">Morale 8</span><span class="bs">Spike Barge d4</span><span class="bs">Tongue Lash d2+SP</span></div><span class="bsp">Swamplands NE of The Murk. Jumps 6ft high, 20ft long. TONGUE LASH: TOUGH DR10 or covered in spiked growths for 2 days (+2 Stage Presence, gain d4 spike barge attacks while infected). Loot: d6 infected spines.</span></div>
+    <div class="beast"><span class="bname">Tunnel Gunk</span><div class="bstats"><span class="bs">HP = length in feet</span><span class="bs">Bone Crunch d2/round</span></div><span class="bsp">Huge pulsating masses of waste that ooze through tunnels. Move 3ft/round. DEFT DR14 to escape their glue. Crunch bones for d2 each round while grappling. Grow too large, die stuck, become rubbery corpses blocking passages.</span></div>
+    <div class="beast"><span class="bname">Fern Jungle Dropper</span><div class="bstats"><span class="bs">HP 6</span><span class="bs">No Attack</span></div><span class="bsp">Hides in uppermost branches of Fern Jungle trees. STREETWISE DR14 to spot, DEFT DR14 to dodge the drop. Entangles and feasts on torsos, leaving the head intact and fully sentient with original memories. Takes half damage while consuming a body.</span></div>
+    <div class="beast"><span class="bname">Husk</span><div class="bstats"><span class="bs">HP 6</span><span class="bs">No Attack</span><span class="bs">Can't be harmed</span></div><span class="bsp">Quantum-fucked Brocken Spectre. Forms when Black Hole Sun casts a shadow in Avalon's mist. Eyeless doppelg&auml;nger that mirrors its quarry from a distance, then disperses to relay everything to the Undead Queen. Maintains constant distance. Cannot be caught.</span></div>
+    <div class="beast"><span class="bname">Six String Scarab</span><div class="bstats"><span class="bs">HP 10</span><span class="bs">Morale 8</span><span class="bs">Bite d4</span><span class="bs">Shell -d4</span></div><span class="bsp">Coffee table-sized bio-acoustic creature escaped from LCV labs in The Shard. Each round uses a Guitar Role Quantum Fuckery in addition to its attack. Found: The Shard, Underground, Londinium ruins, Earthscrapers. Severs strings? Spins new ones next round.</span></div>
+    <div class="beast"><span class="bname">Avalon Hermit</span><div class="bstats"><span class="bs">HP 4</span><span class="bs">Death Stare</span></div><span class="bsp">Former humans maddened by Avalon's mist. Tattoo withered skin with cryptic lyrics from waking nightmares. DEATH STARE: any creature meeting eyes must pass STREETWISE DR14 or have a vision of their own death and be unable to move for d2 minutes.</span></div>
+    <div class="beast"><span class="bname">Lampjaw Beetles</span><div class="bstats"><span class="bs">HP 1</span><span class="bs">Bite d2</span></div><span class="bsp">Found inside the Blackworm's Maw. Each one a different colour &mdash; a psychedelic kaleidoscope along the worm's throat walls. Harmless unless you're stuck in the Maw.</span></div>
+    <div class="beast"><span class="bname">Blackworm's Maw</span><div class="bstats"><span class="bs">Hazard</span><span class="bs">d8 per crossing</span></div><span class="bsp">Hollowed shell of a giant dead worm &mdash; safest crossing for the toxic River Tamesa in The Murk. Each band member rolls d8: odd = event. Contains Lampjaw Beetles, Batstards, Tamesa sludge seepage (TOUGH DR12 or d2 damage + eyeballs turn ink black for d4 days).</span></div>
+  </div>
+</div>
+<div class="c">
+  <div class="ch blood">Key Campaign NPCs &mdash; The Sangrata Prophecy</div>
+  <div class="npc-full">
+    <span class="npc-full-name">JOHNNY ROTTEN &mdash; VAMPIRE EXECUTIVE</span>
+    <div class="npc-full-stats"><span class="bs" style="background:rgba(139,0,0,.15);border-color:rgba(139,0,0,.5);color:#ff6666">HP 16</span><span class="bs" style="background:rgba(139,0,0,.15);border-color:rgba(139,0,0,.5);color:#ff6666">Morale 12</span><span class="bs" style="background:rgba(139,0,0,.15);border-color:rgba(139,0,0,.5);color:#ff6666">Bite d6 (drains Morale)</span></div>
+    <span class="npc-full-d">CEO of Decay. Three-piece suit of stitched band patches. Flanked by drones broadcasting the Harmony Protocol in the final act.<br><br><strong style="color:#ff6666">BOARDROOM SERMON:</strong> Forces a PC to follow a corporate command unless they pass STAGE PRES DR14.<br><strong style="color:#ff6666">DO NOT DIE</strong> at 0HP &mdash; returns to 1HP after d6 rounds unless beheaded or Sangrata is used against him.<br><strong style="color:#ff6666">MOTIVE:</strong> "Harmony brings stability. Stability brings profit."</span>
+  </div>
+  <div class="npc-full undead-npc" style="margin-top:5px">
+    <span class="npc-full-name">THE UNDEAD QUEEN OF AVALON</span>
+    <div class="npc-full-stats"><span class="bs" style="background:rgba(80,0,160,.15);border-color:rgba(100,0,200,.4);color:#cc88ff">HP 15</span><span class="bs" style="background:rgba(80,0,160,.15);border-color:rgba(100,0,200,.4);color:#cc88ff">Morale 10</span><span class="bs" style="background:rgba(80,0,160,.15);border-color:rgba(100,0,200,.4);color:#cc88ff">Spectral Blade d8</span></div>
+    <span class="npc-full-d">Risen from beneath Glastonbury. Believes the Sangrata will trigger the Black Hole Sun and fold all existence into silence. Not a monster. Not an ally. Something worse: someone with a point.<br><br><strong style="color:#cc88ff">CHORUS OF THE DEAD:</strong> Summons 1d4 Spectral Knight-Musicians each round as a free action.<br><strong style="color:#cc88ff">CONSUMING MIST:</strong> All DEFT/YEET DRs +2 within 60ft of her.<br><strong style="color:#cc88ff">MOTIVE:</strong> "They want to make you sing. I only want to end the song."</span>
+  </div>
+  <div class="npc-full woebot-npc" style="margin-top:5px">
+    <span class="npc-full-name">HEX-5 &mdash; THE WOEBOT ORACLE</span>
+    <div class="npc-full-stats"><span class="bs" style="background:rgba(0,100,70,.1);border-color:rgba(0,150,100,.3);color:#88ffcc">HP 10</span><span class="bs" style="background:rgba(0,100,70,.1);border-color:rgba(0,150,100,.3);color:#88ffcc">Morale 8</span><span class="bs" style="background:rgba(0,100,70,.1);border-color:rgba(0,150,100,.3);color:#88ffcc">Feedback Surge (random QF)</span></div>
+    <span class="npc-full-d">Rogue Woebot, found in The Woe. Became self-aware dreaming in distortion. Knows the cryptex elemental method (Ash/Brine/Breath/Stone/Void) but cannot supply the answers &mdash; only the framework. Mostly harmless. Sometimes a liar. Always right about the important things.<br><br><strong style="color:#88ffcc">GOES ROGUE</strong> if moved beyond 300ft from his broadcast dish.<br><strong style="color:#88ffcc">MOTIVE:</strong> "End the broadcast. End the loop."</span>
+  </div>
+  <div class="div"></div>
+  <div class="ch y">NPC Bands &amp; Pirate Radio</div>
+  <div class="band-g">
+    <div class="band-c"><span class="band-name">THE STEREOFLOWERS</span><span class="band-venue">ePoxy Club &middot; Londinium &middot; The Murk (300 cap)</span><span class="band-d">Three-piece. Anti-LCV anthems. "We're making noise for the streets, for the broken, for the ignored."</span></div>
+    <div class="band-c"><span class="band-name">THE SHIT BISCUITS</span><span class="band-venue">Old Town Hall &middot; Pilton &middot; The Whimsy</span><span class="band-d">Two-piece noise machine. Debut cassette: Dung and Distortion. "If they tell you to sit down and shut up, stand up and shout louder."</span></div>
+    <div class="band-c"><span class="band-name">THE HELL BILLYS</span><span class="band-venue">Free Trade Hall &middot; Mamucium &middot; The Grim (500 cap)</span><span class="band-d">Raz Vortex (devil accordion), Gorey Jim (guitar), Brick (drums). Anthem: "People Do the Work." Expect Petrolhedz trouble.</span></div>
+    <div class="band-c"><span class="band-name">THE ROTTEN BOROUGH</span><span class="band-venue">Opening Act &middot; Mamucium &middot; The Grim</span><span class="band-d">Celtic-Jazz-Punk duo. Undead Fred (keytar) + Derk Deadly (trombone). "We conduct riots in a key the dead can dance to."</span></div>
+  </div>
+  <div class="div"></div>
+  <div class="radio-box"><strong>PIRATE RADIO (Unnamed vessel)</strong> &mdash; Old coaster rigged with transmitters. Goal: unite communities against the LCVs. LCVs have outlawed non-licensed broadcasts on pain of death.<br><br><strong>PIRATE RADIO RUSTFANG</strong> &mdash; Crustwave and geargrind between PSAs. UNDEAD INCURSION warnings: First Wave confirmed at Blightmoor, Deadford, Upper Ruins of Market Hex. Use it to telegraph broadcasts and tease Act transitions.</div>
+  <div class="div"></div>
+  <div class="ch y">Notable Locations</div>
+  <div class="r"><span class="rl">Throne of Hidden King</span><span class="rv">Fortress in the Fern Jungle. Bedridden king. Vine exoskeleton. Stolen heart.</span></div>
+  <div class="r"><span class="rl">Seat of Undead Queen</span><span class="rv">The Tor, Pilton Farm (The Whimsy). Largest venue in the UuK &mdash; 210,000 capacity.</span></div>
+  <div class="r"><span class="rl">LCV Underground Network</span><span class="rv">Old tube network beneath Londinium. CCTV in some areas, abandoned in others.</span></div>
+  <div class="r"><span class="rl">Mamucium</span><span class="rv">Neutral territory. Free Trade Hall &mdash; council of 6 elders. No violence permitted.</span></div>
+  <div class="r"><span class="rl">Chelsea Underground</span><span class="rv">Ruins beneath Chelsea. Former studio/squat commune, exists partially outside of time. The Sangrata is sealed here.</span></div>
+</div>
+</div>`,
+
+campaign: `<div class="g g2">
+<div class="c">
+  <div class="ch blood">The Sangrata Prophecy &mdash; Campaign Overview</div>
+  <p class="note" style="margin-top:0;margin-bottom:5px">A five-act campaign. The LCVs want to weaponise an ancient resonant blade. The Undead Queen wants it to trigger the end of all things. The band is caught in the middle. Only music &mdash; raw, imperfect, angry &mdash; can resist the end.</p>
+  <div class="prophecy">"When the Knife that Killed Punk draws final blood,<br>the Sun shall scream, and the sky will fold."</div>
+  <div class="div"></div>
+  <div class="ch y">The Broadcast Clock &mdash; Seven = Game Over</div>
+  <p class="note" style="margin-top:0;margin-bottom:4px">Each morning roll the chosen broadcast die. On a 1, a broadcast fires. Three epic gigs in a row delays the next broadcast by one cycle.</p>
+  <div class="broadcast-track">
+    <div style="text-align:center"><div class="bc-pip">B1</div><div class="cx-hint">Battle Come Down</div></div>
+    <div style="text-align:center"><div class="bc-pip">B2</div><div class="cx-hint">Wheat Grows Thin</div></div>
+    <div style="text-align:center"><div class="bc-pip">B3</div><div class="cx-hint">Ice Age Coming</div></div>
+    <div style="text-align:center"><div class="bc-pip">B4</div><div class="cx-hint">Engines Stop</div></div>
+    <div style="text-align:center"><div class="bc-pip">B5</div><div class="cx-hint">Zombies of Death</div></div>
+    <div style="text-align:center"><div class="bc-pip">B6</div><div class="cx-hint">Meltdown</div></div>
+    <div style="text-align:center"><div class="bc-pip final">B7</div><div class="cx-hint" style="color:#cc4444">Sun Zooms In</div></div>
+  </div>
+  <div class="div"></div>
+  <div class="ch y">The Cryptex of SYDNIC</div>
+  <p class="note" style="margin-top:0;margin-bottom:4px">Six rotating rings, scorched and blood-etched. Found in the wreckage of Act I. Hums near active speakers. One letter revealed per act. HEX-5 knows the method; the band must supply the knowledge.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">
+    <div style="text-align:center"><div class="cx-ring">S</div><div class="cx-hint">ASH<br>Act I</div></div>
+    <div style="text-align:center"><div class="cx-ring">Y</div><div class="cx-hint">BRINE<br>Act II</div></div>
+    <div style="text-align:center"><div class="cx-ring">D</div><div class="cx-hint">BREATH<br>Act III</div></div>
+    <div style="text-align:center"><div class="cx-ring">N</div><div class="cx-hint">STONE<br>Act IV</div></div>
+    <div style="text-align:center"><div class="cx-ring">I</div><div class="cx-hint">VOID<br>Act V</div></div>
+    <div style="text-align:center"><div class="cx-ring">C</div><div class="cx-hint">CHELSEA<br>Final</div></div>
+  </div>
+  <div class="blood-box" style="margin-top:6px"><strong>SOLUTION: SYDNIC</strong> &mdash; Sid Vicious. Each letter is an elemental frequency of existence.</div>
+  <div class="div"></div>
+  <div class="ch y">Campaign Endings</div>
+  <div class="ending-g">
+    <div class="ending e1"><span class="ending-title">1. THE BROADCAST SUCCEEDS</span><span class="ending-d">Rotten wields the Sangrata as a tuning fork. Humanity becomes a hive chorus &mdash; compliant, peaceful, empty.</span></div>
+    <div class="ending e2"><span class="ending-title">2. THE QUEEN'S ASCENSION</span><span class="ending-d">The Queen opens the Black Hole Sun. All existence folds into silence. She rules nothing, absolutely.</span></div>
+    <div class="ending e3"><span class="ending-title">3. THE BAND'S REBELLION</span><span class="ending-d">The band hijacks the broadcast, clashes frequencies with the Sangrata. Reality reboots. Punk survives.</span></div>
+    <div class="ending e4"><span class="ending-title">4. SILENCE ETERNAL</span><span class="ending-d">HEX-5 convinces the band to destroy the blade. Music itself ceases. The world goes mute. Static forever.</span></div>
+  </div>
+</div>
+<div class="c">
+  <div class="ch">The Five Acts</div>
+
+  <div class="act" style="margin-bottom:4px">
+    <span class="act-num">ACT I &mdash; BROADCASTS 0-1</span>
+    <span class="act-title">THE FEEDBACK INCIDENT</span>
+    <span class="act-loc">Free Trade Hall &middot; Mamucium &middot; The Grim</span>
+    <span class="act-d">The band's gig erupts into chaos. The amps emit a scream that refuses to end. Half the crowd collapses into trance-like silence. A signal hijacks the system: "HEX-5 SIGNAL LOST. LCV HARMONY PROTOCOL ACTIVATED. FIND THE BLADE BEFORE THEY PLAY IT."</span>
+    <div class="act-hook">A scorched cryptex appears in the wreckage &mdash; six rings, dried blood. Clue: feedback matches 1978 recordings from the night Nancy Spungen died. Skank Man makes contact. Pirate Radio Rustfang first broadcast.</div>
+  </div>
+
+  <div class="act" style="margin-bottom:4px">
+    <span class="act-num">ACT II &mdash; BROADCASTS 2-3</span>
+    <span class="act-title">THE BOARDROOM BELOW</span>
+    <span class="act-loc">The Murk &middot; LCV Earthscrapers &middot; Londinium Underground</span>
+    <span class="act-d">The band descends into the LCV's underground city of blood contracts and neon crucifixes. The Compliance Choir are the primary threat. LCV archives confirm Chelsea as the Sangrata's resting place.</span>
+    <div class="act-hook">LCV Harmony Protocol Memo revealed. Navigate the Underground Network. Johnny Rotten lurks at the edges &mdash; not a boss fight yet. Letters Y (Brine) and D (Breath) revealed.</div>
+  </div>
+
+  <div class="act" style="margin-bottom:4px">
+    <span class="act-num">ACT III &mdash; BROADCASTS 3-4</span>
+    <span class="act-title">THE WOEBOT ORACLE</span>
+    <span class="act-loc">The Woe &middot; Scrapyard of Shattered Machines</span>
+    <span class="act-d">HEX-5 waits in the scrapyard &mdash; a rogue Woebot who became self-aware dreaming in distortion. He gives the band the cryptex method. The band supplies the knowledge.</span>
+    <div class="act-hook">"They will make the world sing in unison. The Sangrata is no longer a knife &mdash; it's a song waiting for broadcast." Good moment for an epic gig run to delay the clock. Letter N (Stone) revealed.</div>
+  </div>
+
+  <div class="act" style="margin-bottom:4px">
+    <span class="act-num">ACT IV &mdash; BROADCASTS 4-5</span>
+    <span class="act-title">THE UNDEAD QUEEN OF AVALON</span>
+    <span class="act-loc">The Whimsy &middot; The Tor &middot; Pilton Farm</span>
+    <span class="act-d">The Undead Queen opposes the LCVs but is no ally. Her spectral knight-musicians have instruments fused to their bones. She offers protection but demands the blade.</span>
+    <div class="act-hook">"They want to make you sing. I only want to end the song." Navigate the Drunken Mile (DEFT/YEET DR+4, d4 hours). The band's biggest moral choice. Letter I (Void) revealed.</div>
+  </div>
+
+  <div class="act blood-act">
+    <span class="act-num">ACT V &mdash; BROADCASTS 6-7</span>
+    <span class="act-title">THE CHELSEA CATACOMBS</span>
+    <span class="act-loc">The Murk &middot; Drowned Ruins of Chelsea &middot; Below Club Roxy</span>
+    <span class="act-d">The final descent. Guided by HEX-5's broken signal. The deeper they go, the more the walls hum with reverb &mdash; residual sound of Sid's final note. His tomb: amp cords wrapped like veins, a skeleton with a guitar pick in its heart.</span>
+    <div class="act-hook">Entry: STAGE PRES DR15 or STREETWISE DR13. When the Sangrata is freed, it sings. Johnny Rotten arrives. Final boss: HP 16, Morale 12, Boardroom Sermon STAGE PRES DR14. Destroy, wield, or smash &mdash; choose an ending.</div>
+  </div>
+
+</div>
+</div>`,
+
+sangrata: `<div class="g g2">
+<div class="c blood">
+  <div class="ch blood">The Sangrata &mdash; Legend of the Knife</div>
+  <p class="note" style="margin-top:0;margin-bottom:5px;color:#999">At first glance: a Jaguar K-11 hunting knife with an obsidian core. In truth: an ancient, malignant artifact forged in pre-Roman Gaul by the Vox Tenebris during a ritual called the Ninefold Crescendo, conducted beneath a red lunar eclipse.</p>
+  <div class="blood-box">
+    <strong>What it is:</strong> The blade holds the final verse of creation &mdash; a single note so discordant it could unravel the universe. Every cut resonates with the death-rattle of ancient frequencies, causing disruptions in space-time. It is not merely a weapon. It is the end of sound.
+  </div>
+  <div class="div"></div>
+  <div class="ch blood">Creation &mdash; The Ninefold Crescendo</div>
+  <div class="r rb"><span class="rl">Meteoric iron</span><span class="rv">From a starfall that split the sky during a solar flare</span></div>
+  <div class="r rb"><span class="rl">+</span><span class="rv">Blood of seven musicians, each of whom died mid-performance</span></div>
+  <div class="r rb"><span class="rl">+</span><span class="rv">Bone ash of a bard who sang in Carthage as it burned</span></div>
+  <div class="r rb"><span class="rl">+</span><span class="rv">Obsidian phonograph needles, sharpened to atomic precision</span></div>
+  <div class="r rb"><span class="rl">Hilt</span><span class="rv">Dried vocal cords, soaked in fermented dreams and feedback recordings</span></div>
+  <div class="div"></div>
+  <div class="ch blood">A Bloody Lineage &mdash; Known Wielders</div>
+  <div class="timeline">
+    <div class="tl-entry"><span class="tl-year">1st century CE</span><span class="tl-d">Lucia of Arelate &mdash; harpist who assassinated a magistrate mid-concert. Her final piece caused hallucinations and nosebleeds in the audience.</span></div>
+    <div class="tl-entry"><span class="tl-year">14th century</span><span class="tl-d">Cadaverino &mdash; Italian violinist who performed during the Black Death, using the blade in surgical rites. Banned by the Vatican.</span></div>
+    <div class="tl-entry"><span class="tl-year">1792</span><span class="tl-d">Johannes Dirge &mdash; German composer. An entire cathedral choir vanished during rehearsal. Hanged for heresy.</span></div>
+    <div class="tl-entry"><span class="tl-year">1921</span><span class="tl-d">Rosetta Hume &mdash; jazz saxophonist who killed a mob boss mid-improvisation. The speakeasy collapsed. The crater still pulses with bass-like vibrations to this day.</span></div>
+    <div class="tl-entry"><span class="tl-year">1978</span><span class="tl-d">Nancy Spungen gifted it to Sid Vicious, unaware of its history. Under its influence every string he broke was guided by its whisper. He tried to destroy it. Failed. Sealed it beneath Chelsea. His suicide was a ritual of containment &mdash; his soul is said to still guard it.</span></div>
+    <div class="tl-entry"><span class="tl-year">Now</span><span class="tl-d">The blade stirs. Both the LCVs and the Undead Queen are closing in. The band is in the middle.</span></div>
+  </div>
+  <div class="prophecy">"When the Knife that Killed Punk draws final blood,<br>the Sun shall scream, and the sky will fold."</div>
+  <div class="blood-box" style="margin-top:5px"><strong>MECHANICAL RISK:</strong> Every time the Sangrata is drawn in combat, roll 1d6. On a 6, a rupture begins to form. The Black Hole Sun stirs. The clock accelerates.</div>
+</div>
+
+<div class="c">
+  <div class="ch">War for the Dagger</div>
+  <div class="r"><span class="rl">LCVs want it</span><span class="rv">Baron von Bloodstock intends to weaponise its harmonic signature &mdash; infect all broadcast frequencies with control tones. Turn resistance into compliance. Reprogram reality.</span></div>
+  <div class="r"><span class="rl">The Queen wants it</span><span class="rv">She believes the Sangrata is the final key to the Black Hole Sun &mdash; a cosmic event that folds all existence into silence. She will rule nothing, but she will rule it absolutely.</span></div>
+  <div class="r"><span class="rl">The band&hellip;</span><span class="rv">Is probably going to end up in the middle of this. Music is hope. Keep playing.</span></div>
+  <div class="div"></div>
+  <div class="ch y">The Dungeon of Chelsea &mdash; "The Sleeping Solo"</div>
+  <p class="note" style="margin-top:0;margin-bottom:4px">Beneath the ruins of Chelsea. A former recording studio and squat commune that now exists partially outside of time.</p>
+  <div class="r"><span class="rl">ENTRY</span><span class="rv">Locate Club Roxy ruins. Use an enchanted amp to play the corrupted riff from the lost Sex Pistols demo "Chains of Feedback." STAGE PRESENCE DR15 or STREETWISE DR13.</span></div>
+  <div class="div"></div>
+  <div class="chamber-g">
+    <div class="chamber"><span class="chamber-name">THE VINYL LABYRINTH</span><span class="chamber-d">Corridors of spinning records. Missteps play pop music &mdash; sonic traps deal d6 damage. Solve: play The Clash, Pistols, Siouxsie, Buzzcocks in the correct sequence.</span></div>
+    <div class="chamber"><span class="chamber-name">THE ECHO CHAMBER</span><span class="chamber-d">Gravity and space shift with vocal pitch. Navigate via group harmonics or resonance matching. Failure = disorientation + wrong room.</span></div>
+    <div class="chamber"><span class="chamber-name">SID'S SHRINE</span><span class="chamber-d">Cracked marble statue bleeds basslines. Sid's ghost appears. Show respect &rarr; guidance. Show disrespect &rarr; Nancy's banshee manifests.</span></div>
+    <div class="chamber"><span class="chamber-name">THE VAULT OF SILENCE</span><span class="chamber-d">The Sangrata floats in a vacuum field. Three silent trials: drum a beat silently &middot; mime a solo &middot; sign "Anarchy in the UK." Failure = Quantum Rift exposure.</span></div>
+  </div>
+  <div class="div"></div>
+  <div class="ch y">Random Encounters in Chelsea (d6 every 15 min)</div>
+  <div class="r"><span class="rl">1</span><span class="rv">LCV Agent-Collectors (2&ndash;4 Vampires)</span></div>
+  <div class="r"><span class="rl">2</span><span class="rv">First Wave Scouts (leather-zombies)</span></div>
+  <div class="r"><span class="rl">3</span><span class="rv">Echo Doppelg&auml;nger &mdash; a mirrored party member</span></div>
+  <div class="r"><span class="rl">4</span><span class="rv">Gremlin Tech-Saboteur</span></div>
+  <div class="r"><span class="rl">5</span><span class="rv">Resonance Wraith (sonic horror)</span></div>
+  <div class="r"><span class="rl">6</span><span class="rv">Malcolm McLaren's Ghost (cryptic guide)</span></div>
+  <div class="div"></div>
+  <div class="ch y">Chelsea Loot (d8)</div>
+  <table class="lt">
+    <tr><th>d8</th><th>Loot</th></tr>
+    <tr><td>1</td><td>Rare vinyl crate (500&pound; value)</td></tr>
+    <tr><td>2</td><td>Sid's Spiked Wristband (+1 to one ability of choice)</td></tr>
+    <tr><td>3</td><td>Quantum Guitar String (single-use Silence effect)</td></tr>
+    <tr><td>4</td><td>Nancy's Eyeliner (detect lies, 1/day)</td></tr>
+    <tr><td>5</td><td>Vial of Echoes (target STREETWISE DR12 or loses track of their target for d4 rounds)</td></tr>
+    <tr><td>6</td><td>LCV Badge (bypasses corporate checkpoints &mdash; until they notice)</td></tr>
+    <tr><td>7</td><td>Haunted Cassette (draws spectral attention when played)</td></tr>
+    <tr><td>8</td><td>Fragment of the Sheath (leads toward the final prophecy)</td></tr>
+  </table>
+  <div class="info" style="margin-top:6px"><strong>NOTE:</strong> The Sangrata's full canon &mdash; connections to the Vox Tenebris, the Queen, and the LCVs &mdash; is being developed in Lore Codex v1.3. Treat this tab as a living framework and expand it as the lore solidifies.</div>
+</div>
+</div>`,
+
+};
+
+const TABS = [
+  {id:'core',     label:'Core Rules',       special:''},
+  {id:'ruckus',   label:'Ruckuses',         special:''},
+  {id:'gig',      label:'Gigs & Broadcasts',special:''},
+  {id:'roles',    label:'Band Roles',       special:''},
+  {id:'world',    label:'The UuK & Venues', special:''},
+  {id:'factions', label:'Factions',         special:''},
+  {id:'bestiary', label:'Bestiary & NPCs',  special:''},
+  {id:'campaign', label:'Campaign',         special:'sangrata-tab'},
+  {id:'sangrata', label:'The Sangrata',     special:'sangrata-tab'},
+];
+
+const tc = document.getElementById('tabs');
+const pc = document.getElementById('panels');
+
+TABS.forEach((t,i) => {
+  const b = document.createElement('button');
+  b.className = 'tb' + (i===0?' on':'') + (t.special ? ' '+t.special : '');
+  b.textContent = t.label;
+  b.onclick = () => {
+    document.querySelectorAll('.tb').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('.pnl').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    document.getElementById('p-'+t.id).classList.add('on');
+  };
+  tc.appendChild(b);
+
+  const p = document.createElement('div');
+  p.className = 'pnl' + (i===0?' on':'');
+  p.id = 'p-'+t.id;
+  p.innerHTML = data[t.id];
+  pc.appendChild(p);
+});
+</script>
+</body>
+</html>
